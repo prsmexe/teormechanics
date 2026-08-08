@@ -1,0 +1,1716 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>Теормех — тренажёр к вступительным (РУТ МИИТ)</title>
+<meta name="description" content="Мобильный тренажёр по теоретической механике: теория со схемами, тесты по 12 темам и работа над ошибками.">
+<meta name="theme-color" content="#0E1B33">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Теормех">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* цвет */
+  --ink:#0E1B33; --ink2:#5A6B87; --ink3:#8DA0BC;
+  --paper:#EEF3FA; --card:#FFFFFF; --line:#E1E9F4; --line2:#CFDBEB;
+  --green:#2FB86B; --green-d:#1F8B4E; --green-l:#E3F6EC;
+  --amber:#F0A21A; --amber-d:#B87708; --amber-l:#FEF3DD;
+  --red:#E4483B; --red-d:#B5342A; --red-l:#FDEAE7;
+  --blue:#2C7BE5; --blue-d:#1B5CB8; --blue-l:#E7F0FE;
+  --violet:#7256E8; --violet-d:#5237C2;
+  --rail:#C3D0E3;
+  /* форма */
+  --rs:12px; --rm:16px; --rl:20px; --rxl:26px;
+  --pad:18px;
+  --shadow:0 1px 2px rgba(14,27,51,.05);
+  --shadow-lg:0 8px 28px rgba(14,27,51,.13);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:'Nunito',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  background:var(--paper);color:var(--ink);font-weight:700;
+  font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased;
+  overscroll-behavior-y:none;
+}
+.mono{font-family:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;font-weight:500}
+button{font-family:inherit;font-weight:800;color:inherit;border:0;background:none;cursor:pointer;font-size:inherit}
+input{font-family:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:6px}
+
+/* ---------- каркас ---------- */
+#app{max-width:520px;margin:0 auto;min-height:100%;position:relative;background:var(--paper)}
+@media (min-width:560px){#app{box-shadow:0 0 60px rgba(14,27,51,.10)}}
+.screen{display:none;flex-direction:column;min-height:100dvh}
+.screen.on{display:flex}
+
+/* ---------- верхняя панель ---------- */
+.top{position:sticky;top:0;z-index:20;background:rgba(238,243,250,.94);backdrop-filter:saturate(140%) blur(12px);
+     padding:calc(10px + var(--safe-t)) var(--pad) 10px;border-bottom:1px solid var(--line)}
+.top-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);font-weight:900;white-space:nowrap}
+.stat{display:inline-flex;align-items:center;gap:5px;font-size:14px;font-weight:900;
+      background:var(--card);border:1px solid var(--line);border-radius:99px;padding:5px 11px 5px 9px;box-shadow:var(--shadow)}
+.stat .ic{font-size:14px;line-height:1}
+.stat.xp{color:var(--amber-d)} .stat.hearts{color:var(--red)} .stat.streak{color:var(--blue-d)}
+
+/* ---------- заголовки страниц ---------- */
+.head{padding:22px var(--pad) 2px}
+.h1{font-size:27px;font-weight:900;letter-spacing:-.025em;line-height:1.12;margin:0 0 7px}
+.sub{font-size:14px;color:var(--ink2);font-weight:700;line-height:1.45;margin:0}
+.eyebrow{font-size:10.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink3);font-weight:900;margin:0 0 8px}
+
+/* ---------- цель дня ---------- */
+.goal{margin:18px var(--pad) 0;background:var(--card);border:1px solid var(--line);border-radius:var(--rl);
+      padding:15px 16px;box-shadow:var(--shadow)}
+.goal-t{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--ink2);
+        font-weight:800;margin-bottom:9px}
+.goal-t b{font-size:14px;color:var(--ink)}
+.bar{height:11px;border-radius:99px;background:#E4EBF5;overflow:hidden}
+.bar > i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--amber),#FFC85C);
+         transition:width .55s cubic-bezier(.2,.9,.3,1)}
+
+/* ---------- путь ---------- */
+.track{position:relative;padding:30px 0 44px;margin-top:16px}
+.track:before{content:"";position:absolute;left:50%;top:0;bottom:0;width:62px;transform:translateX(-50%);
+  background:repeating-linear-gradient(to bottom,#CBD8E9 0 5px,transparent 5px 22px)}
+.track:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:36px;transform:translateX(-50%);
+  background:linear-gradient(90deg,var(--rail) 0 3px,transparent 3px calc(100% - 3px),var(--rail) calc(100% - 3px) 100%)}
+.station{position:relative;z-index:2;display:grid;grid-template-columns:1fr 78px 1fr;align-items:center;
+  gap:12px;padding:0 14px;margin:0 0 28px}
+.station .node{grid-column:2}
+.station .label{grid-column:3}
+.station.rev .label{grid-column:1;text-align:right}
+.node{position:relative;width:78px;height:78px;display:grid;place-items:center}
+.disc{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;font-size:21px;font-weight:900;
+      background:var(--card);color:var(--ink3);border:2px solid var(--line2);border-bottom-width:5px;
+      box-shadow:var(--shadow);transition:transform .09s}
+.station:active .disc{transform:translateY(3px);border-bottom-width:2px}
+.node.done .disc{background:var(--green);color:#fff;border-color:var(--green-d)}
+.node.now .disc{background:var(--blue);color:#fff;border-color:var(--blue-d);box-shadow:0 0 0 6px rgba(44,123,229,.13)}
+.node.lock .disc{background:#E4EBF5;color:#A9B8CE;border-color:#D2DDEC;box-shadow:none;font-size:19px}
+.ring{position:absolute;inset:0;transform:rotate(-90deg);pointer-events:none}
+.ring circle{fill:none;stroke-width:4}
+.ring .bg{stroke:transparent}
+.ring .fg{stroke:var(--amber);stroke-linecap:round;transition:stroke-dashoffset .7s cubic-bezier(.2,.9,.3,1)}
+.label b{display:block;font-size:15px;font-weight:900;line-height:1.28;letter-spacing:-.01em}
+.label span{display:block;font-size:12.5px;color:var(--ink2);font-weight:700;line-height:1.35;margin-top:3px}
+.crowns{font-size:11.5px;font-weight:800;color:var(--amber-d);margin-top:6px}
+.node.lock ~ .label b{color:var(--ink3)}
+
+/* ---------- нижняя навигация ---------- */
+.nav{position:sticky;bottom:0;z-index:20;display:flex;gap:2px;background:rgba(255,255,255,.96);
+     backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:7px 8px calc(8px + var(--safe-b))}
+.nav button{position:relative;flex:1;padding:7px 2px 6px;border-radius:14px;display:flex;flex-direction:column;
+     align-items:center;gap:3px;font-size:10.5px;font-weight:800;color:var(--ink3);letter-spacing:.01em}
+.nav button .ic{font-size:19px;line-height:1;filter:grayscale(.45);opacity:.75}
+.nav button.on{color:var(--blue-d);background:var(--blue-l)}
+.nav button.on .ic{filter:none;opacity:1}
+.badge{position:absolute;top:2px;right:calc(50% - 22px);background:var(--red);color:#fff;font-size:10px;font-weight:900;
+     min-width:17px;height:17px;border-radius:9px;display:grid;place-items:center;padding:0 5px;border:2px solid #fff}
+
+/* ---------- карточки и кнопки ---------- */
+.wrap{padding:16px var(--pad) 24px;display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--rl);padding:16px;box-shadow:var(--shadow)}
+.btn{display:flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:12px 16px;
+     border-radius:var(--rm);font-size:16.5px;font-weight:900;text-align:center;letter-spacing:-.01em;
+     line-height:1.2;transition:transform .07s,box-shadow .07s}
+.btn:active{transform:translateY(3px)}
+.btn.primary{background:var(--green);color:#fff;box-shadow:0 4px 0 var(--green-d)}
+.btn.primary:active{box-shadow:0 1px 0 var(--green-d)}
+.btn.blue{background:var(--blue);color:#fff;box-shadow:0 4px 0 var(--blue-d)}
+.btn.blue:active{box-shadow:0 1px 0 var(--blue-d)}
+.btn.violet{background:var(--violet);color:#fff;box-shadow:0 4px 0 var(--violet-d)}
+.btn.violet:active{box-shadow:0 1px 0 var(--violet-d)}
+.btn.heart{background:var(--red);color:#fff;box-shadow:0 4px 0 var(--red-d)}
+.btn.heart:active{box-shadow:0 1px 0 var(--red-d)}
+.btn.ghost{background:var(--card);color:var(--ink2);border:2px solid var(--line2);box-shadow:0 4px 0 var(--line2)}
+.btn.ghost:active{box-shadow:0 1px 0 var(--line2)}
+.btn[disabled]{background:#DFE6F1;color:#9CABC2;box-shadow:0 4px 0 #CDD8E7;pointer-events:none}
+.btn.sm{min-height:38px;padding:0 16px;font-size:13.5px;border-radius:11px;width:auto;box-shadow:0 3px 0 var(--line2)}
+
+/* ---------- шторка темы ---------- */
+.sheet-bg{position:fixed;inset:0;background:rgba(14,27,51,.5);z-index:40;display:none;backdrop-filter:blur(2px)}
+.sheet-bg.on{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:520px;margin:0 auto;background:var(--card);
+  border-radius:var(--rxl) var(--rxl) 0 0;padding:12px var(--pad) calc(20px + var(--safe-b));
+  transform:translateY(110%);transition:transform .3s cubic-bezier(.2,.9,.3,1);box-shadow:var(--shadow-lg)}
+.sheet.on{transform:none}
+.grab{width:42px;height:5px;border-radius:3px;background:var(--line2);margin:0 auto 16px}
+.chip{display:inline-block;font-size:10.5px;font-weight:900;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--blue-d);background:var(--blue-l);padding:6px 11px;border-radius:99px}
+.sheet h2{font-size:21px;line-height:1.2;letter-spacing:-.02em;margin:12px 0 6px;font-weight:900}
+.sheet p{margin:0 0 16px;color:var(--ink2);font-size:14px;line-height:1.5;font-weight:700}
+
+/* ---------- урок ---------- */
+.lesson-top{display:flex;align-items:center;gap:14px;padding:calc(12px + var(--safe-t)) 16px 12px}
+.x{font-size:24px;color:var(--ink3);width:30px;height:30px;display:grid;place-items:center;line-height:1;border-radius:10px}
+.x:active{background:var(--line)}
+.qbar{flex:1;height:13px;border-radius:99px;background:#DFE7F2;overflow:hidden}
+.qbar > i{display:block;height:100%;border-radius:99px;background:var(--green);transition:width .4s cubic-bezier(.2,.9,.3,1)}
+.hearts{color:var(--red);font-weight:900;font-size:15px;display:flex;align-items:center;gap:4px;white-space:nowrap}
+.q{flex:1;padding:8px var(--pad) 210px;overflow-y:auto}
+.q-kind{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin:6px 0 12px;font-weight:900}
+.q-text{font-size:21px;line-height:1.36;font-weight:900;letter-spacing:-.02em;margin:0 0 20px}
+.q-text .mono{font-size:.92em;background:var(--blue-l);padding:1px 5px;border-radius:6px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--card);
+  border:2px solid var(--line);border-bottom-width:4px;border-radius:var(--rm);padding:14px 15px;
+  font-size:15.5px;font-weight:700;line-height:1.4;transition:transform .07s,border-color .12s,background .12s}
+.opt:active{transform:translateY(2px);border-bottom-width:2px}
+.opt .k{flex:0 0 auto;width:27px;height:27px;border-radius:9px;border:2px solid var(--line2);display:grid;
+  place-items:center;font-size:12px;font-weight:900;color:var(--ink3)}
+.opt.sel{border-color:var(--blue);background:var(--blue-l);color:var(--blue-d)}
+.opt.sel .k{border-color:var(--blue);background:var(--blue);color:#fff}
+.opt.ok{border-color:var(--green);background:var(--green-l);color:var(--green-d)}
+.opt.ok .k{border-color:var(--green);background:var(--green);color:#fff}
+.opt.bad{border-color:var(--red);background:var(--red-l);color:var(--red-d)}
+.opt.bad .k{border-color:var(--red);background:var(--red);color:#fff}
+.ans-in{width:100%;min-height:60px;padding:16px;font-size:20px;font-weight:800;border:2px solid var(--line);
+  border-bottom-width:4px;border-radius:var(--rm);background:var(--card);outline:none;text-align:center;color:var(--ink)}
+.ans-in::placeholder{color:var(--ink3);font-weight:700}
+.ans-in:focus{border-color:var(--blue)}
+.unit{text-align:center;color:var(--ink2);font-size:13px;font-weight:700;margin-top:10px}
+.pairs{display:flex;gap:10px}
+.pairs > div{flex:1;display:flex;flex-direction:column;gap:10px}
+.pair{padding:12px 11px;border:2px solid var(--line);border-bottom-width:4px;border-radius:14px;background:var(--card);
+  font-size:13.5px;font-weight:700;line-height:1.35;text-align:left;min-height:58px;display:flex;align-items:center;
+  transition:transform .07s,border-color .12s,background .12s}
+.pair:active{transform:translateY(2px)}
+.pair.sel{border-color:var(--blue);background:var(--blue-l);color:var(--blue-d)}
+.pair.done{border-color:var(--green);background:var(--green-l);color:var(--green-d);opacity:.5;pointer-events:none}
+.pair.err{border-color:var(--red);background:var(--red-l);animation:shake .32s}
+@keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+/* ---------- панель проверки ---------- */
+.check{position:fixed;left:0;right:0;bottom:0;max-width:520px;margin:0 auto;background:var(--card);
+  border-top:1px solid var(--line);padding:16px var(--pad) calc(18px + var(--safe-b));z-index:30;transition:background .18s}
+.check.ok{background:var(--green-l);border-top-color:#C4E9D4}
+.check.bad{background:var(--red-l);border-top-color:#F7CDC7}
+.verdict{display:flex;gap:11px;align-items:flex-start;margin-bottom:14px}
+.verdict .vi{font-size:22px;line-height:1.1}
+.verdict b{display:block;font-size:16.5px;font-weight:900;line-height:1.3;letter-spacing:-.01em}
+.verdict small{display:block;font-size:13.5px;font-weight:700;line-height:1.5;margin-top:5px;opacity:.9}
+.check.ok .verdict{color:var(--green-d)}
+.check.bad .verdict{color:var(--red-d)}
+.check.bad .btn.primary{background:var(--red);box-shadow:0 4px 0 var(--red-d)}
+.check.bad .btn.primary:active{box-shadow:0 1px 0 var(--red-d)}
+
+/* ---------- финиш ---------- */
+.finish{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:28px var(--pad) calc(28px + var(--safe-b));text-align:center}
+.finish .big{font-size:58px;line-height:1}
+.finish h2{font-size:26px;font-weight:900;letter-spacing:-.025em;margin:12px 0 4px}
+.finish p{color:var(--ink2);margin:0;font-size:14.5px;font-weight:700;line-height:1.45}
+.tiles{display:flex;gap:10px;width:100%;margin:22px 0}
+.tile{flex:1;border-radius:var(--rm);padding:13px 6px;background:var(--card);border:2px solid var(--line);box-shadow:var(--shadow)}
+.tile b{display:block;font-size:22px;font-weight:900;line-height:1.1}
+.tile span{display:block;font-size:10px;color:var(--ink2);text-transform:uppercase;letter-spacing:.1em;font-weight:800;margin-top:4px}
+.t-xp{border-color:#F6DFB0;background:var(--amber-l)} .t-xp b{color:var(--amber-d)}
+.t-acc{border-color:#C4E9D4;background:var(--green-l)} .t-acc b{color:var(--green-d)}
+.t-err{border-color:#F7CDC7;background:var(--red-l)} .t-err b{color:var(--red-d)}
+
+/* ---------- карточки-формулы ---------- */
+.flip{perspective:1200px;height:238px;margin:4px 0 16px}
+.flip-in{position:relative;width:100%;height:100%;transition:transform .52s cubic-bezier(.3,.8,.3,1);transform-style:preserve-3d}
+.flip.on .flip-in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--rxl);border:2px solid var(--line);
+  background:var(--card);display:flex;flex-direction:column;justify-content:center;align-items:center;
+  padding:24px;text-align:center;gap:12px;box-shadow:var(--shadow)}
+.face.back{transform:rotateY(180deg);background:var(--ink);color:#fff;border-color:var(--ink)}
+.face .f-t{font-size:20px;font-weight:900;line-height:1.3;letter-spacing:-.02em}
+.face .f-f{font-size:20px;line-height:1.55}
+.face small{font-size:13px;font-weight:700;opacity:.6;line-height:1.45}
+
+/* ---------- строки, статистика, состояния ---------- */
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;
+  padding:6px 0;border-bottom:1px solid var(--line);font-size:15px;font-weight:800}
+.row:first-child{padding-top:0}
+.row:last-child{border-bottom:0;padding-bottom:0}
+.row span{color:var(--ink2);font-weight:700;line-height:1.35}
+.row b{font-weight:900;white-space:nowrap}
+.empty{text-align:center;padding:48px 24px;color:var(--ink2)}
+.empty .big{font-size:50px;display:block;margin-bottom:12px}
+.mini{font-size:12.5px;color:var(--ink2);font-weight:700;line-height:1.55}
+.toast{position:fixed;left:50%;bottom:calc(88px + var(--safe-b));transform:translate(-50%,16px);background:var(--ink);
+  color:#fff;padding:11px 18px;border-radius:99px;font-size:14px;font-weight:800;z-index:60;opacity:0;
+  transition:.25s;pointer-events:none;box-shadow:var(--shadow-lg)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- теория ---------- */
+.th{flex:1;overflow-y:auto;padding:6px var(--pad) 140px}
+.th-h{font-size:19.5px;font-weight:900;letter-spacing:-.02em;margin:26px 0 10px;line-height:1.25}
+.th-h:first-child{margin-top:12px}
+.th-h:before{content:"";display:inline-block;width:7px;height:7px;border-radius:2px;background:var(--blue);
+  margin-right:10px;vertical-align:middle;transform:translateY(-3px)}
+.th-p{font-size:15.5px;font-weight:600;line-height:1.65;color:#26364F;margin:0 0 14px}
+.th-p b{font-weight:900;color:var(--ink)}
+.th-p i{font-style:normal;font-weight:800;color:var(--blue-d)}
+.f-card{background:var(--ink);color:#fff;border-radius:var(--rl);padding:17px 15px;text-align:center;margin:0 0 16px;
+  box-shadow:0 3px 10px rgba(14,27,51,.14)}
+.f-card .f-main{font-size:18px;line-height:1.55;font-weight:700;letter-spacing:.01em}
+.f-card small{display:block;margin-top:9px;font-size:12px;font-weight:700;opacity:.6;line-height:1.45}
+.fig{margin:0 0 16px;background:var(--card);border:1px solid var(--line);border-radius:var(--rl);
+  padding:14px 12px 10px;box-shadow:var(--shadow)}
+.fig svg{width:100%;height:auto;display:block}
+.cap{font-size:12px;font-weight:700;color:var(--ink2);text-align:center;line-height:1.45;margin-top:9px;
+  padding-top:9px;border-top:1px solid var(--line)}
+.note{border-radius:0 var(--rm) var(--rm) 0;padding:13px 15px;margin:0 0 16px;font-size:14px;font-weight:700;line-height:1.55}
+.note b{display:block;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;margin-bottom:6px}
+.note.tip{background:var(--blue-l);border-left:4px solid var(--blue);color:#1C3A63}
+.note.tip b{color:var(--blue-d)}
+.note.warn{background:var(--red-l);border-left:4px solid var(--red);color:#79281F}
+.note.warn b{color:var(--red-d)}
+.ex{background:var(--card);border:2px dashed var(--line2);border-radius:var(--rl);padding:16px;margin:2px 0 16px}
+.ex-h{font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--amber-d);margin-bottom:10px;font-weight:900}
+.ex .th-p{margin-bottom:10px;font-weight:800;color:var(--ink)}
+.ex ol{margin:0;padding-left:20px;font-size:14px;font-weight:700;line-height:1.75;color:#26364F}
+.ex ol li{padding-left:2px}
+.ex-a{margin-top:12px;background:var(--green-l);color:var(--green-d);border-radius:12px;padding:11px 12px;
+  font-weight:900;font-size:15.5px;text-align:center}
+.th-end{text-align:center;font-size:13px;font-weight:700;color:var(--ink3);padding:18px 12px 0;line-height:1.55;
+  border-top:1px solid var(--line);margin-top:8px}
+.th-item{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:var(--card);
+  border:1px solid var(--line);border-bottom-width:3px;border-radius:var(--rm);padding:13px 14px;
+  box-shadow:var(--shadow);transition:transform .07s}
+.th-item:active{transform:translateY(2px);border-bottom-width:1px}
+.th-num{flex:0 0 auto;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;
+  background:var(--blue-l);color:var(--blue-d);font-weight:900;font-size:15px}
+.th-num.read{background:var(--green-l);color:var(--green-d)}
+.th-txt{flex:1;min-width:0}
+.th-txt b{display:block;font-size:14.5px;font-weight:900;line-height:1.3;letter-spacing:-.01em}
+.th-txt span{display:block;font-size:12px;color:var(--ink2);font-weight:700;margin-top:3px;line-height:1.35}
+.th-go{color:var(--ink3);font-size:22px;font-weight:900;line-height:1}
+/* схемы */
+.fig .s{stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round}
+.fig .b{stroke:var(--ink);stroke-width:2;fill:#F2F7FD;stroke-linejoin:round}
+.fig .bl{stroke:var(--blue);stroke-width:2;fill:#DEEAFB}
+.fig .h{stroke:#93A5C0;stroke-width:1.5;fill:none}
+.fig .dash{stroke:#93A5C0;stroke-width:1.5;stroke-dasharray:6 4;fill:none}
+.fig .p{fill:var(--ink)}
+.fig .pf{fill:#fff;stroke:var(--ink);stroke-width:2}
+.fig .ar{stroke:var(--ink);stroke-width:2.2;fill:none;marker-end:url(#arH);stroke-linecap:round}
+.fig .ar.r{stroke:var(--red);marker-end:url(#arR)}
+.fig .ar.b{stroke:var(--blue);marker-end:url(#arB)}
+.fig .ar.g{stroke:var(--green);marker-end:url(#arG)}
+.fig .s.g{stroke:var(--green)}
+.fig .dash.r{stroke:var(--red)}
+.fig .dash.g{stroke:var(--green)}
+.fig .pf.r{fill:var(--red-l);stroke:var(--red)}
+.fig .t{font-family:'Nunito',system-ui,sans-serif;font-size:13px;font-weight:800;fill:var(--ink)}
+.fig .t.r{fill:var(--red)}.fig .t.b{fill:var(--blue-d)}.fig .t.g{fill:var(--green-d)}
+.fig .c{font-family:'Nunito',system-ui,sans-serif;font-size:11px;font-weight:700;fill:var(--ink2)}
+
+
+/* ---------- переходы и мелкие экраны ---------- */
+.screen.on{animation:fadeIn .22s ease-out}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.station{animation:rise .3s ease-out backwards}
+.station:nth-child(1){animation-delay:.02s}.station:nth-child(2){animation-delay:.05s}
+.station:nth-child(3){animation-delay:.08s}.station:nth-child(4){animation-delay:.11s}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (max-width:380px){.brand{display:none}}
+@media (max-width:340px){.stat{font-size:13px;padding:4px 9px}}
+@media (max-width:360px){
+  :root{--pad:15px}
+  .h1{font-size:24px}
+  .q-text{font-size:19px}
+  .label b{font-size:14px}
+  .btn{font-size:15.5px;min-height:52px}
+  .pair{font-size:12.5px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<marker id="arH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0E1B33"/></marker>
+<marker id="arR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#E4483B"/></marker>
+<marker id="arB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2C7BE5"/></marker>
+<marker id="arG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2FB86B"/></marker>
+</defs></svg>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet"></div>
+<script>
+/* ============ БАНК ЗАДАНИЙ ============
+   type: choice | multi | input | pairs
+   choice: options[], a = индекс верного
+   multi:  options[], a = массив индексов
+   input:  accept[] — принимаемые ответы, unit — подсказка о единицах
+   pairs:  pairs[[слева, справа], ...]
+*/
+const TOPICS = [
+{
+ id:'st1', n:1, title:'Статика: связи и сходящиеся силы', sub:'Аксиомы, реакции связей, равнодействующая',
+ cards:[
+  {t:'Гладкая поверхность', f:'R ⊥ поверхности', note:'Реакция по нормали в точке касания'},
+  {t:'Гибкая нить', f:'R вдоль нити', note:'Только натяжение, от тела к точке подвеса'},
+  {t:'Невесомый стержень', f:'R вдоль стержня', note:'Шарниры на обоих концах — сжатие или растяжение'},
+  {t:'Сходящиеся силы', f:'Σ F = 0 ⇒ многоугольник замкнут', note:'На плоскости — 2 уравнения'}
+ ],
+ qs:[
+  {type:'choice', q:'Что изучает статика?',
+   options:['Условия равновесия тел под действием сил','Движение тел без учёта причин','Связь движения с действующими силами','Колебания упругих систем'],
+   a:0, why:'Статика — раздел теормеха об условиях равновесия материальных тел под действием сил.'},
+  {type:'choice', q:'Как направлена реакция идеально гладкой поверхности?',
+   options:['По касательной к поверхности','По нормали к поверхности в точке контакта','Вертикально вверх всегда','Вдоль линии действия активной силы'],
+   a:1, why:'Гладкая (без трения) связь не может дать касательной составляющей — остаётся только нормаль.'},
+  {type:'choice', q:'Куда направлена реакция невесомого прямого стержня с шарнирами на концах?',
+   options:['Перпендикулярно стержню','Вдоль оси стержня','Под углом 45° к стержню','Направление определяется только из уравнений'],
+   a:1, why:'Такой стержень нагружен только двумя силами по концам — по аксиоме о двух силах они лежат на одной прямой, то есть вдоль стержня.'},
+  {type:'multi', q:'У каких связей направление реакции известно заранее? (несколько ответов)',
+   options:['Гладкая опорная плоскость','Гибкая нерастяжимая нить','Невесомый стержень с шарнирами','Неподвижный цилиндрический шарнир'],
+   a:[0,1,2], why:'У неподвижного шарнира заранее известна только точка приложения, реакцию раскладывают на две составляющие X и Y.'},
+  {type:'input', q:'К точке приложены две взаимно перпендикулярные силы 3 Н и 4 Н. Модуль равнодействующей?',
+   accept:['5','5 н','5н'], unit:'ответ в ньютонах', why:'R = √(3² + 4²) = 5 Н — диагональ прямоугольника сил.'},
+  {type:'choice', q:'Геометрическое условие равновесия системы сходящихся сил:',
+   options:['Силовой многоугольник замкнут','Силовой многоугольник — правильный','Все силы равны по модулю','Сумма моментов относительно любой точки равна нулю'],
+   a:0, why:'Равнодействующая равна замыкающей стороне; если она равна нулю, многоугольник замкнут.'},
+  {type:'input', q:'Сколько независимых уравнений равновесия даёт плоская система сходящихся сил?',
+   accept:['2','два'], unit:'число', why:'ΣF<sub>x</sub> = 0 и ΣF<sub>y</sub> = 0. Уравнение моментов выполняется тождественно.'},
+  {type:'pairs', q:'Соотнесите связь и её реакцию',
+   pairs:[['Гладкая плоскость','Нормаль к плоскости'],['Гибкая нить','Вдоль нити'],['Невесомый стержень','Вдоль стержня'],['Жёсткая заделка','Две силы + момент']],
+   why:'Жёсткая заделка запрещает и смещение, и поворот, поэтому добавляется реактивный момент.'},
+  {type:'choice', q:'Аксиома о равновесии двух сил утверждает, что свободное твёрдое тело под действием двух сил находится в равновесии, если силы:',
+   options:['Равны по модулю и параллельны','Равны по модулю, противоположны и действуют по одной прямой','Направлены в одну сторону','Приложены в одной точке'],
+   a:1, why:'Это простейшая уравновешенная система сил.'},
+  {type:'choice', q:'Перенос силы вдоль её линии действия по твёрдому телу:',
+   options:['Меняет действие силы на тело','Не меняет действия силы на тело','Допустим только для деформируемых тел','Меняет момент силы относительно любой точки'],
+   a:1, why:'Сила, приложенная к абсолютно твёрдому телу, — скользящий вектор; плечо при этом не меняется.'}
+ ]
+},
+{
+ id:'st2', n:2, title:'Момент силы. Пара сил. Приведение', sub:'Момент относительно точки и оси, главный вектор и главный момент',
+ cards:[
+  {t:'Момент относительно точки', f:'M<sub>O</sub> = F · h', note:'h — плечо, перпендикуляр из точки на линию действия'},
+  {t:'Момент пары', f:'M = F · d', note:'Не зависит от выбора точки'},
+  {t:'Приведение к центру', f:'R = ΣF, M<sub>O</sub> = ΣM<sub>O</sub>(F)', note:'R от центра не зависит, M<sub>O</sub> — зависит'},
+  {t:'Момент = 0 относительно оси', f:'Сила ∥ оси или пересекает ось', note:'Сила и ось в одной плоскости'}
+ ],
+ qs:[
+  {type:'choice', q:'Момент силы относительно точки на плоскости равен:',
+   options:['Произведению модуля силы на плечо','Произведению силы на расстояние до точки приложения','Отношению силы к плечу','Проекции силы на ось'],
+   a:0, why:'M<sub>O</sub> = ± F·h, где плечо h — длина перпендикуляра из точки O на линию действия силы.'},
+  {type:'input', q:'Сила F = 10 Н, плечо относительно точки O равно 0,3 м. Модуль момента?',
+   accept:['3','3 нм','3 н·м','3 н*м'], unit:'ответ в Н·м', why:'M = F·h = 10 · 0,3 = 3 Н·м.'},
+  {type:'choice', q:'Когда момент силы относительно оси равен нулю?',
+   options:['Только когда сила равна нулю','Когда сила параллельна оси или пересекает её','Когда сила перпендикулярна оси','Когда сила приложена в начале координат'],
+   a:1, why:'В обоих случаях линия действия силы и ось лежат в одной плоскости — проекция силы на плоскость ⊥ оси либо равна нулю, либо имеет нулевое плечо.'},
+  {type:'choice', q:'Пара сил — это система двух сил, равных по модулю, параллельных и противоположно направленных. Её действие на тело:',
+   options:['Эквивалентно одной равнодействующей','Определяется только моментом пары','Всегда равно нулю','Зависит от точки приложения пары'],
+   a:1, why:'Равнодействующей у пары нет: ΣF = 0, но главный момент M ≠ 0. Пару можно переносить в плоскости её действия.'},
+  {type:'input', q:'Силы пары равны по 8 Н, плечо пары 0,25 м. Момент пары?',
+   accept:['2','2 нм','2 н·м'], unit:'ответ в Н·м', why:'M = F·d = 8 · 0,25 = 2 Н·м.'},
+  {type:'multi', q:'При переносе центра приведения системы сил из точки O в точку A: (несколько ответов)',
+   options:['Главный вектор R не меняется','Главный вектор R меняется','Главный момент, вообще говоря, меняется','Главный момент всегда сохраняется'],
+   a:[0,2], why:'R = ΣF — инвариант системы. M<sub>A</sub> = M<sub>O</sub> + M<sub>A</sub>(R), поэтому главный момент зависит от центра.'},
+  {type:'choice', q:'Система сил приводится к паре сил, если:',
+   options:['R = 0 и M<sub>O</sub> = 0','R ≠ 0 и M<sub>O</sub> = 0','R = 0 и M<sub>O</sub> ≠ 0','R ≠ 0 и M<sub>O</sub> ≠ 0 и R ⊥ M<sub>O</sub>'],
+   a:2, why:'При нулевом главном векторе и ненулевом главном моменте система эквивалентна паре, и этот момент от центра уже не зависит.'},
+  {type:'choice', q:'Система сил находится в равновесии, если:',
+   options:['R = 0 и M<sub>O</sub> = 0','R = 0, M<sub>O</sub> — любое','M<sub>O</sub> = 0, R — любое','Достаточно ΣF<sub>x</sub> = 0'],
+   a:0, why:'Необходимое и достаточное условие: главный вектор и главный момент относительно любого центра равны нулю.'},
+  {type:'pairs', q:'Соотнесите результат приведения и условие',
+   pairs:[['Равновесие','R = 0, M = 0'],['Пара сил','R = 0, M ≠ 0'],['Равнодействующая','R ≠ 0, M = 0'],['Динама (винт)','R ∥ M, оба ≠ 0']],
+   why:'Динамический винт — общий случай пространственной системы сил, когда главный вектор и главный момент коллинеарны.'},
+  {type:'input', q:'К концу рычага длиной 0,5 м приложена перпендикулярная ему сила 20 Н. Момент относительно оси вращения?',
+   accept:['10','10 нм','10 н·м'], unit:'ответ в Н·м', why:'Сила перпендикулярна рычагу, значит плечо равно длине рычага: M = 20 · 0,5 = 10 Н·м.'}
+ ]
+},
+{
+ id:'st3', n:3, title:'Равновесие тела. Трение. Центр тяжести', sub:'Уравнения равновесия, законы трения, координаты центра тяжести',
+ cards:[
+  {t:'Плоская произвольная система', f:'3 уравнения', note:'ΣF<sub>x</sub>=0, ΣF<sub>y</sub>=0, ΣM<sub>O</sub>=0'},
+  {t:'Пространственная система', f:'6 уравнений', note:'3 проекции + 3 момента относительно осей'},
+  {t:'Трение скольжения', f:'F<sub>тр max</sub> = f · N', note:'Закон Амонтона–Кулона'},
+  {t:'Трение качения', f:'M<sub>к</sub> = δ · N', note:'δ — коэффициент трения качения, имеет размерность длины'},
+  {t:'Центр тяжести', f:'x<sub>C</sub> = Σ(x<sub>i</sub>·A<sub>i</sub>) / ΣA<sub>i</sub>', note:'Метод разбиения и отрицательных площадей'}
+ ],
+ qs:[
+  {type:'input', q:'Сколько уравнений равновесия составляют для произвольной плоской системы сил?',
+   accept:['3','три'], unit:'число', why:'ΣF<sub>x</sub> = 0, ΣF<sub>y</sub> = 0, ΣM<sub>O</sub> = 0.'},
+  {type:'input', q:'Сколько уравнений равновесия у произвольной пространственной системы сил?',
+   accept:['6','шесть'], unit:'число', why:'Три уравнения проекций на оси и три уравнения моментов относительно осей.'},
+  {type:'choice', q:'Максимальная сила трения скольжения по закону Амонтона–Кулона равна:',
+   options:['f · N','N / f','f · G','f · N · h'],
+   a:0, why:'F<sub>тр max</sub> = f·N, где N — нормальная реакция, f — коэффициент трения скольжения (безразмерный).'},
+  {type:'choice', q:'Связь угла трения φ с коэффициентом трения f:',
+   options:['sin φ = f','tg φ = f','cos φ = f','φ = f'],
+   a:1, why:'Угол трения — угол между полной реакцией шероховатой поверхности и нормалью при предельном равновесии: tg φ = f.'},
+  {type:'choice', q:'Тело лежит на наклонной плоскости с углом α. Условие, при котором оно не скользит:',
+   options:['tg α ≤ f','tg α ≥ f','sin α ≤ f','α ≤ f'],
+   a:0, why:'Скатывающая сила mg·sin α не должна превышать предельного трения f·mg·cos α, отсюда tg α ≤ f.'},
+  {type:'choice', q:'Сколько неизвестных реакций даёт жёсткая заделка в плоской задаче?',
+   options:['Одну','Две','Три','Четыре'],
+   a:2, why:'Две составляющие реакции (X, Y) и реактивный момент.'},
+  {type:'pairs', q:'Соотнесите опору и число неизвестных реакций (плоская задача)',
+   pairs:[['Шарнирно-подвижная опора','Одна неизвестная'],['Шарнирно-неподвижная опора','Две неизвестные'],['Жёсткая заделка в плоскости','Три неизвестные'],['Жёсткая заделка в пространстве','Шесть неизвестных']],
+   why:'Чем больше степеней свободы отнимает связь, тем больше неизвестных реакций она вносит: пространственная заделка даёт 3 силы и 3 момента.'},
+  {type:'choice', q:'Центр тяжести однородной треугольной пластины лежит:',
+   options:['В центре описанной окружности','В точке пересечения медиан','В середине наибольшей стороны','В вершине наибольшего угла'],
+   a:1, why:'Это центроид треугольника; он отстоит от каждой стороны на 1/3 соответствующей высоты.'},
+  {type:'choice', q:'Балка на двух опорах статически определима, если число неизвестных реакций:',
+   options:['Меньше числа уравнений равновесия','Равно числу уравнений равновесия','Больше числа уравнений равновесия','Не связано с числом уравнений'],
+   a:1, why:'При большем числе неизвестных задача статически неопределима и требует учёта деформаций.'},
+  {type:'input', q:'Тело весом 50 Н лежит на горизонтальной плоскости, коэффициент трения 0,2. Какую минимальную горизонтальную силу нужно приложить, чтобы сдвинуть тело?',
+   accept:['10','10 н','10н'], unit:'ответ в ньютонах', why:'N = G = 50 Н, F = f·N = 0,2 · 50 = 10 Н.'}
+ ]
+},
+{
+ id:'kin1', n:4, title:'Кинематика точки', sub:'Способы задания движения, скорость, касательное и нормальное ускорение',
+ cards:[
+  {t:'Скорость (естественный способ)', f:'v = ds/dt', note:'Направлена по касательной к траектории'},
+  {t:'Касательное ускорение', f:'a<sub>τ</sub> = dv/dt', note:'Меняет модуль скорости'},
+  {t:'Нормальное ускорение', f:'a<sub>n</sub> = v² / ρ', note:'Меняет направление скорости, направлено к центру кривизны'},
+  {t:'Полное ускорение', f:'a = √(a<sub>τ</sub>² + a<sub>n</sub>²)', note:'ρ — радиус кривизны траектории'}
+ ],
+ qs:[
+  {type:'choice', q:'Какие три способа задания движения точки используются в кинематике?',
+   options:['Векторный, координатный, естественный','Прямой, обратный, смешанный','Графический, аналитический, численный','Абсолютный, относительный, переносный'],
+   a:0, why:'Векторный (r = r(t)), координатный (x, y, z от t) и естественный (траектория + закон s = s(t)).'},
+  {type:'choice', q:'Касательное ускорение точки характеризует изменение:',
+   options:['Направления скорости','Модуля скорости','Радиуса кривизны','Положения точки'],
+   a:1, why:'a<sub>τ</sub> = dv/dt. За изменение направления скорости отвечает нормальное ускорение.'},
+  {type:'input', q:'Точка движется по окружности радиуса 50 м со скоростью 10 м/с. Нормальное ускорение?',
+   accept:['2','2 м/с2','2 м/с²'], unit:'ответ в м/с²', why:'a<sub>n</sub> = v²/ρ = 100/50 = 2 м/с².'},
+  {type:'input', q:'Закон движения x = 2t² (м). Скорость точки в момент t = 3 с?',
+   accept:['12','12 м/с'], unit:'ответ в м/с', why:'v = dx/dt = 4t, при t = 3 с получаем v = 12 м/с.'},
+  {type:'input', q:'Касательное ускорение 3 м/с², нормальное 4 м/с². Модуль полного ускорения?',
+   accept:['5','5 м/с2','5 м/с²'], unit:'ответ в м/с²', why:'a = √(3² + 4²) = 5 м/с², так как a<sub>τ</sub> ⊥ a<sub>n</sub>.'},
+  {type:'choice', q:'Точка движется равномерно по окружности. Её ускорение:',
+   options:['Равно нулю','Направлено по касательной','Направлено к центру и равно v²/R','Направлено от центра'],
+   a:2, why:'Модуль скорости постоянен, значит a<sub>τ</sub> = 0, остаётся только нормальное (центростремительное) ускорение.'},
+  {type:'choice', q:'Движение точки ускоренное, если:',
+   options:['Знаки скорости и касательного ускорения совпадают','Знаки скорости и касательного ускорения противоположны','Нормальное ускорение растёт','Полное ускорение направлено к центру кривизны'],
+   a:0, why:'При одинаковых знаках v и a<sub>τ</sub> модуль скорости возрастает.'},
+  {type:'pairs', q:'Соотнесите величину и формулу (естественный способ)',
+   pairs:[['Скорость','ds/dt'],['Касательное ускорение','dv/dt'],['Нормальное ускорение','v²/ρ'],['Полное ускорение','√(a<sub>τ</sub>² + a<sub>n</sub>²)']],
+   why:'Ускорение раскладывают на две взаимно перпендикулярные составляющие в естественных осях.'},
+  {type:'choice', q:'При прямолинейном движении точки нормальное ускорение:',
+   options:['Равно нулю, так как радиус кривизны бесконечен','Равно полному ускорению','Равно v²','Не определено'],
+   a:0, why:'Для прямой ρ → ∞, поэтому a<sub>n</sub> = v²/ρ = 0, и всё ускорение — касательное.'},
+  {type:'input', q:'Точка движется по закону s = 5t² + 2t. Чему равно касательное ускорение (м/с²)?',
+   accept:['10','10 м/с2','10 м/с²'], unit:'ответ в м/с²', why:'v = ds/dt = 10t + 2, a<sub>τ</sub> = dv/dt = 10 м/с² — постоянно.'}
+ ]
+},
+{
+ id:'kin2', n:5, title:'Поступательное и вращательное движение тела', sub:'Угловая скорость и ускорение, скорости точек вращающегося тела',
+ cards:[
+  {t:'Угловая скорость', f:'ω = dφ/dt', note:'рад/с; вектор по оси по правилу правого винта'},
+  {t:'Угловое ускорение', f:'ε = dω/dt', note:'рад/с²'},
+  {t:'Скорость точки', f:'v = ω · R', note:'R — расстояние от точки до оси вращения'},
+  {t:'Ускорения точки', f:'a<sub>τ</sub> = εR,  a<sub>n</sub> = ω²R', note:'a = R√(ε² + ω⁴)'},
+  {t:'Обороты в минуту', f:'ω = πn / 30', note:'n — частота вращения, об/мин'}
+ ],
+ qs:[
+  {type:'choice', q:'При поступательном движении твёрдого тела:',
+   options:['Все точки описывают одинаковые траектории и имеют равные скорости','Все точки движутся по окружностям','Скорости точек пропорциональны расстоянию до оси','Тело обязательно движется прямолинейно'],
+   a:0, why:'Любая прямая в теле остаётся параллельной самой себе, траектории точек одинаковы и смещены друг относительно друга.'},
+  {type:'input', q:'Закон вращения φ = 3t² + 2t (рад). Угловая скорость при t = 1 с?',
+   accept:['8','8 рад/с'], unit:'ответ в рад/с', why:'ω = dφ/dt = 6t + 2; при t = 1 с ω = 8 рад/с.'},
+  {type:'input', q:'Тело вращается с угловой скоростью 4 рад/с. Скорость точки, отстоящей от оси на 0,5 м?',
+   accept:['2','2 м/с'], unit:'ответ в м/с', why:'v = ω·R = 4 · 0,5 = 2 м/с, скорость направлена перпендикулярно радиусу.'},
+  {type:'choice', q:'Как направлено нормальное ускорение точки вращающегося тела?',
+   options:['По касательной к траектории','По радиусу к оси вращения','По радиусу от оси вращения','Вдоль оси вращения'],
+   a:1, why:'a<sub>n</sub> = ω²R направлено к оси (центростремительное), поэтому его часто называют осестремительным.'},
+  {type:'input', q:'Вал вращается с частотой n = 300 об/мин. Угловая скорость (рад/с, округлите до целых)?',
+   accept:['31','31.4','31,4','31.42','10π'], unit:'ответ в рад/с', why:'ω = πn/30 = π·300/30 = 10π ≈ 31,4 рад/с.'},
+  {type:'choice', q:'Вектор угловой скорости направлен:',
+   options:['По касательной к траектории точки','Вдоль оси вращения по правилу правого винта','По радиусу','Перпендикулярно оси вращения'],
+   a:1, why:'Это скользящий вектор вдоль оси; направление определяется правилом правого винта относительно направления вращения.'},
+  {type:'input', q:'Угловое ускорение 5 рад/с², точка на радиусе 0,4 м. Касательное ускорение точки?',
+   accept:['2','2 м/с2','2 м/с²'], unit:'ответ в м/с²', why:'a<sub>τ</sub> = ε·R = 5 · 0,4 = 2 м/с².'},
+  {type:'choice', q:'Два колеса связаны ремнём без проскальзывания. Что у них одинаково?',
+   options:['Угловые скорости','Скорости точек на ободе','Угловые ускорения','Радиусы'],
+   a:1, why:'Линейные скорости точек обода равны скорости ремня: ω₁R₁ = ω₂R₂, значит ω₁/ω₂ = R₂/R₁.'},
+  {type:'input', q:'Ремённая передача: R₁ = 0,2 м, ω₁ = 10 рад/с, R₂ = 0,4 м. Угловая скорость второго шкива?',
+   accept:['5','5 рад/с'], unit:'ответ в рад/с', why:'ω₂ = ω₁R₁/R₂ = 10 · 0,2 / 0,4 = 5 рад/с.'},
+  {type:'multi', q:'Что верно для точек вращающегося вокруг неподвижной оси тела? (несколько ответов)',
+   options:['Скорости пропорциональны расстоянию до оси','Все точки имеют одинаковую угловую скорость','Все точки имеют одинаковую линейную скорость','Точки на оси неподвижны'],
+   a:[0,1,3], why:'Угловые характеристики общие для всего тела, линейные — свои у каждой точки: v = ωR.'}
+ ]
+},
+{
+ id:'kin3', n:6, title:'Плоскопараллельное движение. МЦС', sub:'Разложение движения, мгновенный центр скоростей, качение без скольжения',
+ cards:[
+  {t:'Разложение движения', f:'поступательное с полюсом + вращение вокруг полюса', note:'Угловая скорость от выбора полюса не зависит'},
+  {t:'Скорость точки', f:'v<sub>B</sub> = v<sub>A</sub> + v<sub>BA</sub>', note:'v<sub>BA</sub> ⊥ AB, модуль ω·AB'},
+  {t:'МЦС', f:'v = ω · (расстояние до МЦС)', note:'Точка, скорость которой в данный момент равна нулю'},
+  {t:'Качение без скольжения', f:'МЦС — точка контакта', note:'v<sub>C</sub> = ωR, верхняя точка имеет 2v<sub>C</sub>'},
+  {t:'Теорема о проекциях', f:'пр<sub>AB</sub> v<sub>A</sub> = пр<sub>AB</sub> v<sub>B</sub>', note:'Следствие неизменности расстояния AB'}
+ ],
+ qs:[
+  {type:'choice', q:'Плоскопараллельное движение тела можно представить как:',
+   options:['Только вращение вокруг неподвижной оси','Поступательное движение вместе с полюсом и вращение вокруг полюса','Только поступательное движение','Сложное движение с ускорением Кориолиса'],
+   a:1, why:'Это основная теорема о плоском движении. Угловая скорость вращения не зависит от выбора полюса.'},
+  {type:'choice', q:'Мгновенный центр скоростей — это точка плоской фигуры, у которой в данный момент:',
+   options:['Скорость равна нулю','Ускорение равно нулю','Скорость максимальна','Скорость равна скорости полюса'],
+   a:0, why:'Скорости всех точек распределены так, будто фигура вращается вокруг МЦС: v = ω·d, где d — расстояние до МЦС.'},
+  {type:'input', q:'Скорость точки A равна 6 м/с, расстояние от A до МЦС равно 3 м. Угловая скорость тела?',
+   accept:['2','2 рад/с'], unit:'ответ в рад/с', why:'ω = v<sub>A</sub>/AP = 6/3 = 2 рад/с.'},
+  {type:'choice', q:'Колесо катится по неподвижной поверхности без скольжения. Где находится МЦС?',
+   options:['В центре колеса','В точке касания с поверхностью','В верхней точке колеса','В бесконечности'],
+   a:1, why:'Точка контакта в данный момент не проскальзывает, её скорость равна нулю.'},
+  {type:'input', q:'Колесо радиуса 0,4 м катится без скольжения, скорость центра 2 м/с. Угловая скорость колеса?',
+   accept:['5','5 рад/с'], unit:'ответ в рад/с', why:'ω = v<sub>C</sub>/R = 2/0,4 = 5 рад/с (центр отстоит от МЦС на R).'},
+  {type:'input', q:'Колесо катится без скольжения, скорость центра 3 м/с. Скорость верхней точки обода?',
+   accept:['6','6 м/с'], unit:'ответ в м/с', why:'Верхняя точка отстоит от МЦС на 2R, значит v = ω·2R = 2v<sub>C</sub> = 6 м/с.'},
+  {type:'choice', q:'Теорема о проекциях скоростей двух точек тела утверждает, что равны:',
+   options:['Модули скоростей','Проекции скоростей на прямую, соединяющую точки','Проекции скоростей на любую ось','Направления скоростей'],
+   a:1, why:'Иначе расстояние между точками менялось бы, что невозможно для твёрдого тела.'},
+  {type:'multi', q:'Как можно найти МЦС? (несколько ответов)',
+   options:['На пересечении перпендикуляров к скоростям двух точек','В точке касания при качении без скольжения','По подобию треугольников, если скорости параллельны и ⊥ AB','В середине отрезка между точками всегда'],
+   a:[0,1,2], why:'Универсальный приём — восставить перпендикуляры к векторам скоростей двух точек; их пересечение и есть МЦС.'},
+  {type:'choice', q:'Если скорости двух точек тела параллельны, одинаковы по модулю и не перпендикулярны AB, то:',
+   options:['ω = 0, движение мгновенно поступательное','МЦС в середине AB','ω бесконечно велика','Такого случая не бывает'],
+   a:0, why:'МЦС уходит в бесконечность, скорости всех точек в этот момент одинаковы — мгновенно-поступательное движение.'},
+  {type:'input', q:'Стержень AB: v<sub>A</sub> = 4 м/с направлена вдоль AB. Чему равна проекция скорости точки B на AB?',
+   accept:['4','4 м/с'], unit:'ответ в м/с', why:'По теореме о проекциях скоростей проекции на прямую AB равны: 4 м/с.'}
+ ]
+},
+{
+ id:'kin4', n:7, title:'Сложное движение точки', sub:'Относительное, переносное и абсолютное движение, ускорение Кориолиса',
+ cards:[
+  {t:'Сложение скоростей', f:'v<sub>a</sub> = v<sub>e</sub> + v<sub>r</sub>', note:'Абсолютная = переносная + относительная'},
+  {t:'Теорема Кориолиса', f:'a<sub>a</sub> = a<sub>e</sub> + a<sub>r</sub> + a<sub>c</sub>', note:'Три слагаемых при вращающейся подвижной системе'},
+  {t:'Ускорение Кориолиса', f:'a<sub>c</sub> = 2 ω<sub>e</sub> × v<sub>r</sub>', note:'Модуль 2 ω v<sub>r</sub> sin α'},
+  {t:'Правило Жуковского', f:'повернуть v<sub>r</sub> на 90° в сторону ω<sub>e</sub>', note:'Для случая v<sub>r</sub> ⊥ оси вращения'}
+ ],
+ qs:[
+  {type:'choice', q:'Абсолютная скорость точки при сложном движении равна:',
+   options:['Разности переносной и относительной','Геометрической сумме переносной и относительной','Сумме их модулей','Всегда переносной скорости'],
+   a:1, why:'v<sub>a</sub> = v<sub>e</sub> + v<sub>r</sub> — векторное сложение (правило параллелограмма).'},
+  {type:'choice', q:'Переносная скорость — это скорость:',
+   options:['Точки относительно подвижной системы','Той точки подвижной системы, с которой совпадает движущаяся точка','Подвижной системы относительно точки','Центра масс системы'],
+   a:1, why:'Мысленно «замораживаем» точку в подвижной системе — её скорость и есть переносная.'},
+  {type:'choice', q:'Полное ускорение при сложном движении (теорема Кориолиса):',
+   options:['a<sub>a</sub> = a<sub>e</sub> + a<sub>r</sub>','a<sub>a</sub> = a<sub>e</sub> + a<sub>r</sub> + a<sub>c</sub>','a<sub>a</sub> = a<sub>r</sub> − a<sub>e</sub>','a<sub>a</sub> = 2a<sub>e</sub> + a<sub>r</sub>'],
+   a:1, why:'Дополнительное слагаемое a<sub>c</sub> появляется из-за взаимного влияния переносного вращения и относительного движения.'},
+  {type:'input', q:'ω<sub>e</sub> = 2 рад/с, относительная скорость 3 м/с перпендикулярна оси вращения. Ускорение Кориолиса?',
+   accept:['12','12 м/с2','12 м/с²'], unit:'ответ в м/с²', why:'a<sub>c</sub> = 2·ω·v<sub>r</sub>·sin 90° = 2 · 2 · 3 = 12 м/с².'},
+  {type:'multi', q:'Когда ускорение Кориолиса равно нулю? (несколько ответов)',
+   options:['Переносное движение поступательное (ω<sub>e</sub> = 0)','Относительная скорость равна нулю','v<sub>r</sub> параллельна оси переносного вращения','Относительное движение прямолинейное'],
+   a:[0,1,2], why:'Прямолинейность относительного движения сама по себе ничего не даёт: важен угол между v<sub>r</sub> и ω<sub>e</sub>.'},
+  {type:'choice', q:'Направление ускорения Кориолиса по правилу Жуковского находят так:',
+   options:['Проецируют v<sub>r</sub> на плоскость ⊥ ω и поворачивают на 90° в сторону переносного вращения','Поворачивают v<sub>e</sub> на 45°','Направляют вдоль оси вращения','Направляют против относительной скорости'],
+   a:0, why:'Правило Жуковского — удобный способ обойтись без векторного произведения.'},
+  {type:'input', q:'Человек идёт по палубе со скоростью 1 м/с, судно движется поступательно со скоростью 5 м/с в том же направлении. Абсолютная скорость человека?',
+   accept:['6','6 м/с'], unit:'ответ в м/с', why:'Скорости сонаправлены: v<sub>a</sub> = 5 + 1 = 6 м/с. Переносное движение поступательное, a<sub>c</sub> = 0.'},
+  {type:'pairs', q:'Соотнесите вид движения и его определение',
+   pairs:[['Относительное','Движение точки по отношению к подвижной системе'],['Переносное','Движение подвижной системы относительно неподвижной'],['Абсолютное','Движение точки относительно неподвижной системы'],['Кориолисово ускорение','Появляется при вращении подвижной системы']],
+   why:'Разделение движения на составляющие — основной приём при анализе механизмов.'},
+  {type:'choice', q:'Кориолисово ускорение вызвано:',
+   options:['Только вращением Земли','Взаимным влиянием переносного вращения и относительного движения','Трением в подвижной системе','Изменением модуля относительной скорости'],
+   a:1, why:'Это чисто кинематический эффект: переносное вращение изменяет направление относительной скорости, а относительное движение — переносную скорость.'}
+ ]
+},
+{
+ id:'din1', n:8, title:'Динамика точки', sub:'Законы Ньютона, две задачи динамики, колебания',
+ cards:[
+  {t:'Основной закон динамики', f:'m·a = ΣF', note:'Дифференциальные уравнения движения точки'},
+  {t:'Первая задача', f:'по движению → найти силы', note:'Дифференцирование закона движения'},
+  {t:'Вторая задача', f:'по силам → найти движение', note:'Интегрирование + начальные условия'},
+  {t:'Свободные колебания', f:'k = √(c/m)', note:'m·x″ + c·x = 0, T = 2π/k'},
+  {t:'Резонанс', f:'частота силы = собственной частоте', note:'Амплитуда неограниченно растёт'}
+ ],
+ qs:[
+  {type:'choice', q:'Основной закон динамики точки записывается как:',
+   options:['m·a = ΣF','F = m·v','a = F·m','ΣF = 0'],
+   a:0, why:'Произведение массы на ускорение равно геометрической сумме приложенных сил (второй закон Ньютона).'},
+  {type:'input', q:'На тело массой 2 кг действует равнодействующая 10 Н. Ускорение тела?',
+   accept:['5','5 м/с2','5 м/с²'], unit:'ответ в м/с²', why:'a = F/m = 10/2 = 5 м/с².'},
+  {type:'choice', q:'Первая (прямая) задача динамики точки состоит в том, чтобы:',
+   options:['По заданному движению найти действующие силы','По силам найти закон движения','Найти реакции связей в покое','Определить центр масс'],
+   a:0, why:'Прямая задача решается дифференцированием закона движения, обратная — интегрированием уравнений.'},
+  {type:'choice', q:'Что нужно дополнительно знать для решения второй задачи динамики?',
+   options:['Только массу тела','Начальные условия — положение и скорость в начальный момент','Только силы','Траекторию'],
+   a:1, why:'Постоянные интегрирования определяются из начальных условий x(0) и v(0).'},
+  {type:'input', q:'Груз массой 2 кг на пружине жёсткостью 200 Н/м. Круговая частота свободных колебаний?',
+   accept:['10','10 рад/с'], unit:'ответ в рад/с', why:'k = √(c/m) = √(200/2) = 10 рад/с.'},
+  {type:'choice', q:'Период свободных колебаний связан с круговой частотой формулой:',
+   options:['T = 2π/k','T = k/2π','T = 2πk','T = π/k'],
+   a:0, why:'За период фаза изменяется на 2π.'},
+  {type:'choice', q:'Свободные колебания при малом вязком сопротивлении:',
+   options:['Не изменяются','Затухают, амплитуда убывает по экспоненте','Становятся резонансными','Прекращаются мгновенно'],
+   a:1, why:'Амплитуда убывает по закону A·e<sup>−nt</sup>, а частота затухающих колебаний немного меньше собственной.'},
+  {type:'choice', q:'Резонанс при вынужденных колебаниях наступает, когда:',
+   options:['Частота возмущающей силы равна собственной частоте системы','Сила максимальна','Сопротивление максимально','Масса равна жёсткости'],
+   a:0, why:'При совпадении частот амплитуда вынужденных колебаний неограниченно нарастает (при отсутствии сопротивления).'},
+  {type:'choice', q:'Свободное падение тела без сопротивления описывается уравнением:',
+   options:['m·y″ = mg','m·y″ = −c·y','m·y″ = 0','m·y′ = mg'],
+   a:0, why:'Единственная сила — тяжесть, ускорение постоянно и равно g.'},
+  {type:'input', q:'Тело массой 5 кг движется с ускорением 2 м/с². Модуль равнодействующей силы?',
+   accept:['10','10 н','10н'], unit:'ответ в ньютонах', why:'F = m·a = 5 · 2 = 10 Н.'}
+ ]
+},
+{
+ id:'din2', n:9, title:'Общие теоремы динамики', sub:'Количество движения, кинетический момент, работа и кинетическая энергия',
+ cards:[
+  {t:'Количество движения', f:'Q = m·v<sub>C</sub>', note:'dQ/dt = ΣF<sup>e</sup>'},
+  {t:'Кинетическая энергия точки', f:'T = mv²/2', note:'Скалярная величина, всегда ≥ 0'},
+  {t:'Тело при вращении', f:'T = J<sub>z</sub>ω²/2', note:'Плоское движение: T = mv<sub>C</sub>²/2 + J<sub>C</sub>ω²/2'},
+  {t:'Работа силы тяжести', f:'A = ± m·g·h', note:'Не зависит от формы траектории'},
+  {t:'Работа силы упругости', f:'A = c(λ₁² − λ₂²)/2', note:'λ — деформации в начале и в конце'},
+  {t:'Мощность', f:'N = F · v', note:'При вращении N = M·ω'}
+ ],
+ qs:[
+  {type:'choice', q:'Количество движения механической системы равно:',
+   options:['m·v<sub>C</sub> — массе системы на скорость центра масс','Сумме кинетических энергий','J·ω','ΣF·t'],
+   a:0, why:'Q = Σm<sub>i</sub>v<sub>i</sub> = M·v<sub>C</sub>, где v<sub>C</sub> — скорость центра масс.'},
+  {type:'input', q:'Тело массой 5 кг движется со скоростью 4 м/с. Количество движения?',
+   accept:['20','20 кг·м/с','20 кгм/с'], unit:'ответ в кг·м/с', why:'Q = m·v = 5 · 4 = 20 кг·м/с.'},
+  {type:'choice', q:'Теорема об изменении количества движения системы:',
+   options:['Производная Q по времени равна сумме внешних сил','Производная Q равна сумме всех сил, включая внутренние','Q всегда постоянно','Q равно работе внешних сил'],
+   a:0, why:'Внутренние силы попарно уравновешены и на изменение количества движения системы не влияют.'},
+  {type:'input', q:'Тело массой 2 кг движется со скоростью 3 м/с. Кинетическая энергия?',
+   accept:['9','9 дж','9дж'], unit:'ответ в джоулях', why:'T = mv²/2 = 2 · 9 / 2 = 9 Дж.'},
+  {type:'input', q:'Тело вращается: J<sub>z</sub> = 4 кг·м², ω = 3 рад/с. Кинетическая энергия?',
+   accept:['18','18 дж'], unit:'ответ в джоулях', why:'T = J<sub>z</sub>ω²/2 = 4 · 9 / 2 = 18 Дж.'},
+  {type:'choice', q:'Кинетическая энергия тела при плоскопараллельном движении:',
+   options:['mv<sub>C</sub>²/2','J<sub>C</sub>ω²/2','mv<sub>C</sub>²/2 + J<sub>C</sub>ω²/2','mv<sub>C</sub>² + J<sub>C</sub>ω²'],
+   a:2, why:'Теорема Кёнига: энергия поступательного движения вместе с центром масс плюс энергия вращения вокруг него.'},
+  {type:'choice', q:'Работа силы тяжести при перемещении тела:',
+   options:['Зависит от формы траектории','Равна ±mgh и от траектории не зависит','Всегда положительна','Равна нулю всегда'],
+   a:1, why:'Сила тяжести потенциальна; работа определяется только изменением высоты центра масс.'},
+  {type:'choice', q:'Работа внутренних сил в неизменяемой (твёрдой) системе:',
+   options:['Равна нулю','Всегда положительна','Равна работе внешних сил','Равна кинетической энергии'],
+   a:0, why:'Расстояния между точками не меняются, поэтому суммарная работа внутренних сил равна нулю.'},
+  {type:'choice', q:'Теорема о движении центра масс системы утверждает:',
+   options:['M·a<sub>C</sub> = ΣF<sup>e</sup>','M·v<sub>C</sub> = ΣF','a<sub>C</sub> = 0 всегда','Центр масс всегда неподвижен'],
+   a:0, why:'Центр масс движется так, будто в нём сосредоточена вся масса и приложены все внешние силы.'},
+  {type:'input', q:'Сила 20 Н совпадает по направлению со скоростью 3 м/с. Мощность?',
+   accept:['60','60 вт','60вт'], unit:'ответ в ваттах', why:'N = F·v·cos 0° = 20 · 3 = 60 Вт.'},
+  {type:'pairs', q:'Соотнесите теорему и её содержание',
+   pairs:[['Изменение количества движения','dQ/dt = ΣF<sup>e</sup>'],['Изменение кинетического момента','dK<sub>O</sub>/dt = ΣM<sub>O</sub><sup>e</sup>'],['Изменение кинетической энергии','T₂ − T₁ = ΣA'],['Движение центра масс','M·a<sub>C</sub> = ΣF<sup>e</sup>']],
+   why:'Теорема об энергии — единственная скалярная, в неё входит работа и внутренних сил тоже (для изменяемых систем).'}
+ ]
+},
+{
+ id:'din3', n:10, title:'Моменты инерции и динамика тела', sub:'Момент инерции, теорема Штейнера, уравнение вращения',
+ cards:[
+  {t:'Момент инерции', f:'J<sub>z</sub> = Σ m<sub>i</sub>·r<sub>i</sub>²', note:'кг·м², всегда положителен'},
+  {t:'Теорема Гюйгенса–Штейнера', f:'J = J<sub>C</sub> + m·d²', note:'d — расстояние между параллельными осями'},
+  {t:'Стержень', f:'J<sub>C</sub> = ml²/12,  J<sub>конец</sub> = ml²/3', note:'Ось перпендикулярна стержню'},
+  {t:'Диск / цилиндр', f:'J = mR²/2', note:'Относительно оси симметрии'},
+  {t:'Уравнение вращения', f:'J<sub>z</sub>·ε = ΣM<sub>z</sub>', note:'Аналог m·a = ΣF'},
+  {t:'Радиус инерции', f:'i = √(J/m)', note:'J = m·i²'}
+ ],
+ qs:[
+  {type:'choice', q:'Момент инерции тела относительно оси равен:',
+   options:['Σ m<sub>i</sub>r<sub>i</sub>','Σ m<sub>i</sub>r<sub>i</sub>²','m·R','Σ m<sub>i</sub>v<sub>i</sub>²/2'],
+   a:1, why:'Момент инерции — мера инертности тела при вращении, измеряется в кг·м².'},
+  {type:'choice', q:'Теорема Гюйгенса–Штейнера:',
+   options:['J = J<sub>C</sub> + m·d²','J = J<sub>C</sub> − m·d²','J = J<sub>C</sub>·d²','J = m·d²/2'],
+   a:0, why:'Момент инерции относительно оси, параллельной центральной, всегда больше центрального на m·d².'},
+  {type:'input', q:'Однородный стержень массой 3 кг и длиной 2 м вращается вокруг оси, проходящей через его конец. Момент инерции (кг·м²)?',
+   accept:['4','4 кг·м2','4 кг·м²'], unit:'ответ в кг·м²', why:'J = ml²/3 = 3 · 4 / 3 = 4 кг·м².'},
+  {type:'input', q:'Однородный диск массой 4 кг радиусом 0,5 м. Момент инерции относительно оси симметрии (кг·м²)?',
+   accept:['0.5','0,5','0.5 кг·м2'], unit:'ответ в кг·м²', why:'J = mR²/2 = 4 · 0,25 / 2 = 0,5 кг·м².'},
+  {type:'choice', q:'Дифференциальное уравнение вращения тела вокруг неподвижной оси:',
+   options:['J<sub>z</sub>·ε = ΣM<sub>z</sub>','m·a = ΣF','J<sub>z</sub>·ω = ΣM<sub>z</sub>','ε = ΣM<sub>z</sub>'],
+   a:0, why:'Момент инерции играет роль массы, угловое ускорение — роль линейного ускорения.'},
+  {type:'input', q:'На тело с J<sub>z</sub> = 2 кг·м² действует момент 6 Н·м. Угловое ускорение?',
+   accept:['3','3 рад/с2','3 рад/с²'], unit:'ответ в рад/с²', why:'ε = ΣM<sub>z</sub>/J<sub>z</sub> = 6/2 = 3 рад/с².'},
+  {type:'choice', q:'Кинетический момент тела, вращающегося вокруг неподвижной оси z:',
+   options:['K<sub>z</sub> = J<sub>z</sub>·ω','K<sub>z</sub> = J<sub>z</sub>·ε','K<sub>z</sub> = m·v','K<sub>z</sub> = J<sub>z</sub>ω²/2'],
+   a:0, why:'Аналог количества движения для вращения. При ΣM<sub>z</sub> = 0 величина J<sub>z</sub>ω сохраняется.'},
+  {type:'choice', q:'Фигуристка прижимает руки к телу во время вращения. Что произойдёт?',
+   options:['Угловая скорость уменьшится','Угловая скорость увеличится','Момент инерции увеличится','Кинетический момент увеличится'],
+   a:1, why:'Момент инерции уменьшается, а кинетический момент J·ω сохраняется — значит ω растёт.'},
+  {type:'pairs', q:'Соотнесите тело и его момент инерции относительно центральной оси',
+   pairs:[['Стержень длиной l (⊥ ось через центр)','ml²/12'],['Стержень (ось через конец)','ml²/3'],['Сплошной диск','mR²/2'],['Тонкое кольцо','mR²']],
+   why:'Чем дальше распределена масса от оси, тем больше момент инерции.'},
+  {type:'input', q:'J = 8 кг·м², масса тела 2 кг. Радиус инерции (м)?',
+   accept:['2','2 м'], unit:'ответ в метрах', why:'i = √(J/m) = √(8/2) = 2 м.'}
+ ]
+},
+{
+ id:'din4', n:11, title:'Принцип Даламбера', sub:'Силы инерции, метод кинетостатики',
+ cards:[
+  {t:'Сила инерции точки', f:'Ф = − m·a', note:'Направлена против ускорения'},
+  {t:'Метод кинетостатики', f:'ΣF + ΣR + ΣФ = 0', note:'Задача динамики сводится к задаче статики'},
+  {t:'Главный вектор сил инерции', f:'Ф = − m·a<sub>C</sub>', note:'Приложен условно в центре масс'},
+  {t:'Главный момент (вращение)', f:'M<sub>Ф</sub> = − J<sub>C</sub>·ε', note:'Направлен против углового ускорения'},
+  {t:'Центробежная сила инерции', f:'Ф<sub>n</sub> = m·ω²·r', note:'Направлена от оси вращения'}
+ ],
+ qs:[
+  {type:'choice', q:'Сила инерции материальной точки равна:',
+   options:['m·a и направлена по ускорению','−m·a, то есть противоположна ускорению','m·v','нулю'],
+   a:1, why:'Ф = −m·a. Это условная (фиктивная) сила, вводимая для формального применения уравнений статики.'},
+  {type:'choice', q:'Принцип Даламбера позволяет:',
+   options:['Свести задачу динамики к задаче статики','Найти центр тяжести','Определить моменты инерции','Заменить связи реакциями'],
+   a:0, why:'Метод кинетостатики: если к активным силам и реакциям добавить силы инерции, получится уравновешенная система.'},
+  {type:'input', q:'Тело массой 10 кг движется с ускорением 3 м/с². Модуль силы инерции?',
+   accept:['30','30 н','30н'], unit:'ответ в ньютонах', why:'Ф = m·a = 10 · 3 = 30 Н, направлена против ускорения.'},
+  {type:'choice', q:'При вращении тела вокруг оси, проходящей через центр масс, главный момент сил инерции равен:',
+   options:['−J<sub>C</sub>·ε','−m·a<sub>C</sub>','J<sub>C</sub>·ω','нулю всегда'],
+   a:0, why:'Момент сил инерции пропорционален угловому ускорению и направлен против него.'},
+  {type:'choice', q:'Центробежная сила инерции при равномерном вращении направлена:',
+   options:['К оси вращения','От оси вращения','По касательной','Вдоль оси'],
+   a:1, why:'Нормальное ускорение направлено к оси, значит сила инерции Ф = −m·a<sub>n</sub> — от оси, её модуль mω²r.'},
+  {type:'input', q:'Груз массой 2 кг вращается по окружности радиуса 0,5 м с ω = 4 рад/с. Центробежная сила инерции?',
+   accept:['16','16 н'], unit:'ответ в ньютонах', why:'Ф = mω²r = 2 · 16 · 0,5 = 16 Н.'},
+  {type:'choice', q:'При равномерном прямолинейном движении тела сила инерции:',
+   options:['Равна нулю, так как ускорение равно нулю','Равна весу тела','Равна m·v','Направлена по движению'],
+   a:0, why:'Нет ускорения — нет и силы инерции.'},
+  {type:'multi', q:'Что верно о силах инерции? (несколько ответов)',
+   options:['Это условные силы, вводимые для удобства расчёта','Направлены противоположно ускорению','Приложены к телу, сообщающему ускорение (к связям)','Позволяют записать уравнения равновесия для движущегося тела'],
+   a:[0,1,3], why:'Даламберовы силы инерции условно прикладывают к самой движущейся точке; реальные же силы инерции действуют на связи.'}
+ ]
+},
+{
+ id:'lag', n:12, title:'Аналитическая механика', sub:'Возможные перемещения, степени свободы, уравнения Лагранжа',
+ cards:[
+  {t:'Возможные перемещения', f:'δs — допускаемые связями', note:'Бесконечно малые воображаемые перемещения'},
+  {t:'Принцип возможных перемещений', f:'Σ δA<sup>акт</sup> = 0', note:'Условие равновесия при идеальных связях'},
+  {t:'Число степеней свободы', f:'= числу обобщённых координат', note:'Столько же и уравнений Лагранжа'},
+  {t:'Общее уравнение динамики', f:'Σ(δA<sup>акт</sup> + δA<sup>ин</sup>) = 0', note:'Принцип Даламбера–Лагранжа'},
+  {t:'Уравнение Лагранжа II рода', f:'d/dt(∂T/∂q̇) − ∂T/∂q = Q', note:'T — кинетическая энергия, Q — обобщённая сила'}
+ ],
+ qs:[
+  {type:'choice', q:'Возможные (виртуальные) перемещения — это:',
+   options:['Действительные перемещения за время dt','Воображаемые бесконечно малые перемещения, допускаемые связями','Перемещения при разрушении связей','Перемещения центра масс'],
+   a:1, why:'Они не связаны с реальным движением и рассматриваются при «замороженном» времени.'},
+  {type:'choice', q:'Принцип возможных перемещений: для равновесия системы с идеальными связями необходимо и достаточно, чтобы:',
+   options:['Сумма работ активных сил на любом возможном перемещении была равна нулю','Сумма всех сил была равна нулю','Реакции связей были равны нулю','Кинетическая энергия была равна нулю'],
+   a:0, why:'Главное достоинство метода — реакции идеальных связей в уравнение не входят.'},
+  {type:'choice', q:'Идеальными называют связи, у которых:',
+   options:['Отсутствует трение и сумма работ реакций на возможных перемещениях равна нулю','Реакции равны нулю','Реакции направлены по нормали всегда','Связи жёсткие'],
+   a:0, why:'Именно это позволяет исключить неизвестные реакции из уравнений.'},
+  {type:'input', q:'Сколько степеней свободы у кривошипно-ползунного механизма (плоского, с одним кривошипом)?',
+   accept:['1','одна','один'], unit:'число', why:'Положение всего механизма задаётся одним углом поворота кривошипа.'},
+  {type:'input', q:'Система имеет 3 степени свободы. Сколько уравнений Лагранжа второго рода нужно составить?',
+   accept:['3','три'], unit:'число', why:'Число уравнений Лагранжа всегда равно числу обобщённых координат.'},
+  {type:'choice', q:'Уравнение Лагранжа второго рода имеет вид:',
+   options:['d/dt(∂T/∂q̇<sub>i</sub>) − ∂T/∂q<sub>i</sub> = Q<sub>i</sub>','∂T/∂q<sub>i</sub> = Q<sub>i</sub>','m·a = ΣF','J·ε = ΣM'],
+   a:0, why:'Здесь T — кинетическая энергия системы, q — обобщённая координата, Q — обобщённая сила.'},
+  {type:'choice', q:'Обобщённая сила Q<sub>i</sub> определяется как:',
+   options:['Сумма модулей сил','Отношение возможной работы к приращению обобщённой координаты δA/δq<sub>i</sub>','Производная кинетической энергии','Момент силы'],
+   a:1, why:'Размерность обобщённой силы зависит от размерности обобщённой координаты (может быть моментом).'},
+  {type:'choice', q:'Общее уравнение динамики (принцип Даламбера–Лагранжа) утверждает, что равна нулю сумма работ на возможных перемещениях:',
+   options:['Только активных сил','Активных сил и сил инерции','Только сил инерции','Всех реакций'],
+   a:1, why:'К активным силам добавляются даламберовы силы инерции — получается «динамическое равновесие».'},
+  {type:'choice', q:'Голономные связи — это связи, уравнения которых:',
+   options:['Не содержат скоростей (или интегрируются)','Содержат только скорости','Зависят от ускорений','Всегда нестационарны'],
+   a:0, why:'Неголономные связи накладывают ограничения на скорости и не сводятся к геометрическим соотношениям.'},
+  {type:'pairs', q:'Соотнесите понятие и определение',
+   pairs:[['Обобщённые координаты','Независимые параметры положения системы'],['Число степеней свободы','Количество независимых возможных перемещений'],['Обобщённая сила','δA / δq'],['Идеальная связь','Работа реакций на δs равна нулю']],
+   why:'Аналитическая механика описывает систему через минимальное число параметров.'}
+ ]
+}
+];
+
+/* ============ ХРАНИЛИЩЕ ============ */
+const KEY='teormeh:v2';
+const VERSION='1.0.0';
+let S={xp:0,day:'',streak:0,hearts:5,heartAt:Date.now(),done:{},mastery:{},wrong:{},read:{},sound:true,unlockAll:false,lessons:0};
+let mem=null, ready=false;
+
+/* Прогресс хранится там, где это возможно в текущей среде:
+   1) window.storage — среда Claude; 2) localStorage — обычный браузер; 3) память — если оба недоступны. */
+const store={
+  async get(){
+    if(window.storage&&window.storage.get){
+      const r=await window.storage.get(KEY);
+      return r&&r.value;
+    }
+    try{ return localStorage.getItem(KEY); }catch(e){ return mem; }
+  },
+  async set(v){
+    mem=v;
+    if(window.storage&&window.storage.set){ await window.storage.set(KEY,v); return; }
+    try{ localStorage.setItem(KEY,v); }catch(e){}
+  }
+};
+async function load(){
+  try{
+    const raw=await store.get();
+    if(raw) S=Object.assign(S,JSON.parse(raw));
+  }catch(e){ /* сохранений ещё нет — это нормально */ }
+  regenHearts(); checkStreak(); ready=true;
+}
+async function save(){
+  try{ await store.set(JSON.stringify(S)); }catch(e){}
+}
+function today(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function checkStreak(){
+  const t=today();
+  if(S.day!==t){
+    const y=new Date(Date.now()-864e5);
+    const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+    if(S.day!==yd) S.streak=0;
+    S.dayXp=0;
+  }
+}
+function markDay(){
+  const t=today();
+  if(S.day!==t){
+    const y=new Date(Date.now()-864e5);
+    const yd=y.getFullYear()+'-'+(y.getMonth()+1)+'-'+y.getDate();
+    S.streak=(S.day===yd)?(S.streak+1):1;
+    S.day=t; S.dayXp=0;
+  }
+}
+const HEART_MS=600000;
+function regenHearts(){
+  if(S.hearts>=5){S.heartAt=Date.now();return;}
+  const gained=Math.floor((Date.now()-(S.heartAt||Date.now()))/HEART_MS);
+  if(gained>0){ S.hearts=Math.min(5,S.hearts+gained); S.heartAt=Date.now(); }
+}
+
+/* ============ УТИЛИТЫ ============ */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];}return a;};
+const qid=(t,i)=>t.id+'-'+i;
+function norm(s){
+  return String(s).toLowerCase().trim().replace(/,/g,'.').replace(/\s+/g,' ')
+    .replace(/²/g,'2').replace(/·/g,'').replace(/\s/g,'');
+}
+function numEq(a,b){const x=parseFloat(a),y=parseFloat(b);return isFinite(x)&&isFinite(y)&&Math.abs(x-y)<1e-6;}
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1900);}
+let AC=null;
+function beep(ok){
+  if(!S.sound)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();
+    o.connect(g);g.connect(AC.destination);
+    o.type='sine';o.frequency.value=ok?880:220;
+    g.gain.setValueAtTime(.08,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.22);
+    o.start();o.stop(AC.currentTime+.23);
+    if(ok){const o2=AC.createOscillator(),g2=AC.createGain();o2.connect(g2);g2.connect(AC.destination);
+      o2.type='sine';o2.frequency.value=1320;g2.gain.setValueAtTime(.05,AC.currentTime+.09);
+      g2.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.3);o2.start(AC.currentTime+.09);o2.stop(AC.currentTime+.31);}
+  }catch(e){}
+}
+
+/* ============ ПРОГРЕСС ============ */
+function topicQs(t){return t.qs.map((q,i)=>Object.assign({},q,{id:qid(t,i),topic:t.id,tname:t.title}));}
+function mastered(t){return t.qs.filter((q,i)=>(S.mastery[qid(t,i)]||0)>0).length;}
+function topicPct(t){return Math.round(100*mastered(t)/t.qs.length);}
+function unlocked(i){
+  if(S.unlockAll||i===0) return true;
+  const p=TOPICS[i-1]; return !!(S.done[p.id]&&S.done[p.id].lessons>0);
+}
+function wrongList(){
+  const out=[];
+  TOPICS.forEach(t=>topicQs(t).forEach(q=>{ if(S.wrong[q.id]) out.push(q); }));
+  return out;
+}
+function totalMastered(){let n=0;TOPICS.forEach(t=>n+=mastered(t));return n;}
+function totalQs(){let n=0;TOPICS.forEach(t=>n+=t.qs.length);return n;}
+
+/* ============ ЭКРАНЫ ============ */
+let tab='path';
+function topBar(){
+  return `<div class="top"><div class="top-row">
+    <div class="brand">Теормех · РУТ МИИТ</div>
+    <div style="display:flex;gap:7px">
+      <div class="stat streak"><span class="ic">🔥</span>${S.streak}</div>
+      <div class="stat xp"><span class="ic">⚡</span>${S.xp}</div>
+      <div class="stat hearts"><span class="ic">❤️</span>${S.hearts}</div>
+    </div></div></div>`;
+}
+function navBar(){
+  const w=wrongList().length;
+  return `<div class="nav">
+    <button data-tab="path" class="${tab==='path'?'on':''}"><span class="ic">🚉</span>Путь</button>
+    <button data-tab="theory" class="${tab==='theory'?'on':''}"><span class="ic">📘</span>Теория</button>
+    <button data-tab="err" class="${tab==='err'?'on':''}"><span class="ic">🎯</span>Ошибки${w?`<span class="badge">${w}</span>`:''}</button>
+    <button data-tab="stats" class="${tab==='stats'?'on':''}"><span class="ic">📊</span>Профиль</button>
+  </div>`;
+}
+function ringFor(pct){
+  const r=33.5,c=2*Math.PI*r;
+  return `<svg class="ring" viewBox="0 0 74 74"><circle class="bg" cx="37" cy="37" r="${r}"></circle>
+  <circle class="fg" cx="37" cy="37" r="${r}" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-pct/100)}"></circle></svg>`;
+}
+function renderPath(){
+  const goal=100, dayXp=S.dayXp||0;
+  const stations=TOPICS.map((t,i)=>{
+    const pct=topicPct(t), open=unlocked(i);
+    const done=S.done[t.id]&&S.done[t.id].lessons>0;
+    const cls=!open?'lock':(pct===100?'done':(done?'done':'now'));
+    const icon=!open?'🔒':(pct===100?'✓':t.n);
+    return `<div class="station ${i%2?'rev':''}" data-topic="${t.id}">
+      <div class="node ${cls}">${open?ringFor(pct):''}<div class="disc">${icon}</div></div>
+      <div class="label"><b>${t.title}</b><span>${t.sub}</span>
+        <div class="crowns">${open?`${S.read&&S.read[t.id]?'📘 ':''}${mastered(t)} / ${t.qs.length} освоено`:'Пройдите предыдущую тему'}</div></div>
+    </div>`;
+  }).join('');
+  app.innerHTML=`<div class="screen on">${topBar()}
+    <div style="flex:1;overflow-y:auto">
+      <div class="head"><p class="eyebrow">Вступительное испытание</p><h1 class="h1">Маршрут подготовки</h1>
+        <p class="sub">12 остановок: от аксиом статики до уравнений Лагранжа</p></div>
+      <div class="goal"><div class="goal-t"><span>Цель дня</span><b>${dayXp} / ${goal} XP</b></div>
+        <div class="bar"><i style="width:${Math.min(100,dayXp/goal*100)}%"></i></div></div>
+      <div class="track">${stations}</div>
+    </div>${navBar()}</div>`;
+}
+function renderErr(){
+  const w=wrongList();
+  const body=w.length? `
+    <div class="card" style="text-align:center">
+      <div style="font-size:42px;line-height:1">🎯</div>
+      <h2 style="margin:10px 0 6px;font-size:20px;font-weight:900;letter-spacing:-.02em">В повторении ${w.length} ${w.length%10===1&&w.length%100!==11?'задание':'заданий'}</h2>
+      <p class="mini" style="margin:0 0 16px">Задание уходит из списка после двух верных ответов подряд. За полную тренировку сердца восстанавливаются.</p>
+      <button class="btn violet" id="drill">Начать тренировку</button>
+    </div>
+    <div class="card"><div class="eyebrow">Что повторить</div>
+      ${Object.entries(w.reduce((m,q)=>{m[q.tname]=(m[q.tname]||0)+1;return m;},{})).map(([k,v])=>
+        `<div class="row"><span>${k}</span><b>${v}</b></div>`).join('')}
+    </div>`
+  : `<div class="empty"><span class="big">🧹</span><b style="display:block;font-size:18px;margin-bottom:6px">Ошибок нет</b>
+     <span class="mini">Пройдите тест по любой теме — неверные ответы попадут сюда и вернутся на повторение.</span></div>`;
+  app.innerHTML=`<div class="screen on">${topBar()}
+    <div style="flex:1;overflow-y:auto"><div class="head"><p class="eyebrow">Повторение</p><h1 class="h1">Работа над ошибками</h1>
+      <p class="sub">Разбор того, что пока не закрепилось</p></div>
+      <div class="wrap">${body}</div></div>${navBar()}</div>`;
+}
+function renderStats(){
+  const tq=totalQs(),tm=totalMastered();
+  app.innerHTML=`<div class="screen on">${topBar()}
+   <div style="flex:1;overflow-y:auto"><div class="head"><p class="eyebrow">Ваш прогресс</p><h1 class="h1">Профиль</h1>
+     <p class="sub">Прогресс по программе вступительного испытания</p></div>
+   <div class="wrap">
+     <div class="card">
+       <div class="eyebrow">Прогресс по курсу</div>
+       <div class="goal-t"><span>Освоено заданий</span><b>${tm} / ${tq}</b></div>
+       <div class="bar"><i style="width:${tq?tm/tq*100:0}%"></i></div>
+       <div class="row" style="margin-top:16px;border-top:1px solid var(--line);padding-top:12px">
+         <span>Разделов теории прочитано</span><b>${Object.keys(S.read||{}).length} / ${TOPICS.length}</b></div>
+     </div>
+     <div class="card">
+       <div class="eyebrow">Статистика</div>
+       <div class="row"><span>Всего XP</span><b>⚡ ${S.xp}</b></div>
+       <div class="row"><span>Дней подряд</span><b>🔥 ${S.streak}</b></div>
+       <div class="row"><span>Пройдено уроков</span><b>${S.lessons||0}</b></div>
+       <div class="row"><span>Ошибок в повторении</span><b>${wrongList().length}</b></div>
+     </div>
+     <div class="card">
+       <div class="eyebrow">Сердца</div>
+       <div class="row" style="border-bottom:0"><span>Доступно сейчас</span>
+         <b style="letter-spacing:1px">${'❤️'.repeat(S.hearts)}${'🤍'.repeat(5-S.hearts)}</b></div>
+       <button class="btn heart" id="fill" style="margin-top:10px">Пополнить все жизни</button>
+       <p class="mini" style="margin:12px 0 0">Одно сердце возвращается само каждые 10 минут, а полная работа над ошибками восстанавливает сразу все.</p>
+     </div>
+     <div class="card">
+       <div class="eyebrow">Настройки</div>
+       <div class="row"><span>Звук ответов</span><button class="btn sm ghost" id="snd">${S.sound?'Включён':'Выключен'}</button></div>
+       <div class="row"><span>Открыть все темы сразу</span><button class="btn sm ghost" id="unl">${S.unlockAll?'Да':'Нет'}</button></div>
+       <div class="row"><span>Сбросить весь прогресс</span><button class="btn sm ghost" id="rst" style="color:var(--red-d)">Сбросить</button></div>
+     </div>
+     <p class="mini" style="padding:4px 4px 0">Темы соответствуют классическому курсу теоретической механики: статика, кинематика, динамика и элементы аналитической механики. Перед экзаменом сверьтесь с актуальной программой вступительных испытаний на сайте miit.ru — набор разделов зависит от направления подготовки.</p>
+     <p class="mini" style="text-align:center;color:var(--ink3);padding:0 0 8px">Теормех-тренажёр · версия ${VERSION}</p>
+   </div></div>${navBar()}</div>`;
+}
+function render(){
+  regenHearts();
+  if(tab==='path')renderPath(); else if(tab==='theory')renderTheoryList();
+  else if(tab==='err')renderErr(); else renderStats();
+}
+
+/* ============ ШТОРКА ТЕМЫ ============ */
+function openSheet(t){
+  const pct=topicPct(t);
+  $('#sheet').innerHTML=`<div class="grab"></div>
+    <span class="chip">Остановка ${t.n}</span>
+    <h2>${t.title}</h2><p>${t.sub}</p>
+    <div class="goal-t"><span>Освоено</span><b>${mastered(t)} / ${t.qs.length}</b></div>
+    <div class="bar" style="margin-bottom:16px"><i style="width:${pct}%"></i></div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <button class="btn blue" id="theory">${S.read&&S.read[t.id]?'Повторить теорию':'Изучить теорию'}</button>
+      <button class="btn primary" id="go">${pct?'Продолжить тест':'Начать тест'} · 6 заданий</button>
+      <button class="btn ghost" id="cards">Карточки с формулами</button>
+    </div>`;
+  $('#sheet').classList.add('on'); $('#sheetBg').classList.add('on');
+  $('#theory').onclick=()=>{closeSheet();openTheory(t);};
+  $('#go').onclick=()=>{closeSheet();startLesson(t);};
+  $('#cards').onclick=()=>{closeSheet();openCards(t);};
+}
+function closeSheet(){$('#sheet').classList.remove('on');$('#sheetBg').classList.remove('on');}
+
+/* ============ КАРТОЧКИ ============ */
+function openCards(t){
+  let i=0,flipped=false;
+  function draw(){
+    const c=t.cards[i];
+    app.innerHTML=`<div class="screen on">
+      <div class="lesson-top"><button class="x" id="close">✕</button>
+      <div class="qbar"><i style="width:${(i+1)/t.cards.length*100}%"></i></div>
+      <div class="mini">${i+1}/${t.cards.length}</div></div>
+      <div class="q" style="padding-bottom:120px">
+        <div class="q-kind">Запоминание · нажмите карточку</div>
+        <div class="flip ${flipped?'on':''}" id="flip">
+          <div class="flip-in">
+            <div class="face"><div class="f-t">${c.t}</div><small>Нажмите, чтобы увидеть формулу</small></div>
+            <div class="face back"><div class="f-f mono">${c.f}</div><small>${c.note}</small></div>
+          </div></div>
+        <p class="mini" style="text-align:center">Карточки — быстрый разогрев перед тестом по теме.</p>
+      </div>
+      <div class="check"><div style="display:flex;gap:10px">
+        <button class="btn ghost" id="prev" style="flex:1">Назад</button>
+        <button class="btn blue" id="next" style="flex:2">${i===t.cards.length-1?'К тесту':'Дальше'}</button>
+      </div></div></div>`;
+    $('#flip').onclick=()=>{flipped=!flipped;draw();};
+    $('#close').onclick=()=>{render();};
+    $('#prev').onclick=()=>{if(i>0){i--;flipped=false;draw();}else render();};
+    $('#next').onclick=()=>{ if(i===t.cards.length-1){startLesson(t);} else {i++;flipped=false;draw();} };
+  }
+  draw();
+}
+
+/* ============ ДВИЖОК УРОКА ============ */
+let L=null;
+function prep(q){
+  const c=Object.assign({},q);
+  if(c.type==='choice'||c.type==='multi'){
+    const idx=shuffle(c.options.map((_,i)=>i));
+    c.options=idx.map(i=>q.options[i]);
+    if(c.type==='choice') c.a=idx.indexOf(q.a);
+    else c.a=q.a.map(x=>idx.indexOf(x)).sort((m,n)=>m-n);
+  }
+  if(c.type==='pairs'){ c.left=c.pairs.map(p=>p[0]); c.right=shuffle(c.pairs.map(p=>p[1])); }
+  return c;
+}
+function startLesson(t){
+  const all=topicQs(t);
+  const fresh=all.filter(q=>!(S.mastery[q.id]>0));
+  const rest=all.filter(q=>S.mastery[q.id]>0);
+  const pick=shuffle(fresh).slice(0,6);
+  if(pick.length<6) pick.push(...shuffle(rest).slice(0,6-pick.length));
+  runSession(shuffle(pick).map(prep),{title:t.title,topic:t,drill:false});
+}
+function startDrill(list){
+  if(!list.length){toast('Ошибок для повторения нет');return;}
+  runSession(shuffle(list).slice(0,10).map(prep),{title:'Работа над ошибками',drill:true});
+}
+function runSession(queue,opt){
+  L={queue,opt,i:0,total:queue.length,correct:0,firstTry:0,seen:new Set(),wrong:new Set(),answered:false,sel:null,matched:0,pairErr:false};
+  drawQ();
+}
+function heartsHTML(){return L.opt.drill?'<span class="hearts">🛡️</span>':`<span class="hearts">❤️ ${S.hearts}</span>`;}
+function drawQ(){
+  if(L.i>=L.queue.length){return finish();}
+  const q=L.queue[L.i];
+  const prog=Math.round(100*L.seen.size/L.total);
+  const kind={choice:'Выберите один ответ',multi:'Выберите все верные',input:'Введите ответ',pairs:'Соедините пары'}[q.type];
+  let body='';
+  if(q.type==='choice'||q.type==='multi'){
+    body=`<div class="opts">${q.options.map((o,i)=>
+      `<button class="opt" data-i="${i}"><span class="k">${q.type==='multi'?'':String.fromCharCode(65+i)}</span><span>${o}</span></button>`).join('')}</div>`;
+  }else if(q.type==='input'){
+    body=`<input class="ans-in" id="inp" inputmode="text" autocomplete="off" placeholder="Ответ">
+          <div class="unit">${q.unit||''}</div>`;
+  }else{
+    body=`<div class="pairs"><div>${q.left.map((o,i)=>`<button class="pair" data-side="l" data-i="${i}">${o}</button>`).join('')}</div>
+      <div>${q.right.map((o,i)=>`<button class="pair" data-side="r" data-i="${i}">${o}</button>`).join('')}</div></div>`;
+  }
+  app.innerHTML=`<div class="screen on">
+    <div class="lesson-top"><button class="x" id="quit">✕</button>
+      <div class="qbar"><i style="width:${prog}%"></i></div>${heartsHTML()}</div>
+    <div class="q">
+      <div class="q-kind">${kind}${q.rep?' · повтор':''}</div>
+      <p class="q-text">${q.q}</p>${body}
+    </div>
+    <div class="check" id="check">
+      <button class="btn primary" id="act" disabled>Проверить</button>
+    </div></div>`;
+  $('#quit').onclick=()=>{ if(confirm('Выйти из урока? Прогресс этого урока не сохранится.')) render(); };
+  const act=$('#act');
+  if(q.type==='choice'){
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(L.answered)return;
+      app.querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+      b.classList.add('sel'); L.sel=+b.dataset.i; act.disabled=false;});
+  }else if(q.type==='multi'){
+    L.sel=[];
+    app.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+      if(L.answered)return;
+      const i=+b.dataset.i; b.classList.toggle('sel');
+      L.sel=L.sel.includes(i)?L.sel.filter(x=>x!==i):L.sel.concat(i);
+      act.disabled=L.sel.length===0;});
+  }else if(q.type==='input'){
+    const inp=$('#inp');
+    inp.oninput=()=>{L.sel=inp.value;act.disabled=!inp.value.trim();};
+    inp.onkeydown=e=>{if(e.key==='Enter'&&!act.disabled)act.click();};
+    setTimeout(()=>inp.focus(),120);
+  }else{
+    let pick=null; L.matched=0; L.pairErr=false;
+    app.querySelectorAll('.pair').forEach(b=>b.onclick=()=>{
+      if(L.answered)return;
+      if(b.dataset.side==='l'){
+        app.querySelectorAll('[data-side="l"]').forEach(x=>x.classList.remove('sel'));
+        b.classList.add('sel'); pick=b; return;
+      }
+      if(!pick)return;
+      const li=+pick.dataset.i, ri=+b.dataset.i;
+      const good=q.pairs[li][1]===q.right[ri];
+      if(good){ pick.classList.remove('sel');pick.classList.add('done');b.classList.add('done');
+        L.matched++; pick=null;
+        if(L.matched===q.pairs.length){ judge(!L.pairErr); }
+      }else{
+        L.pairErr=true; b.classList.add('err'); const p=pick;
+        setTimeout(()=>{b.classList.remove('err');p.classList.remove('sel');},350); pick=null;
+      }
+    });
+    act.style.display='none';
+  }
+  act.onclick=()=>{
+    if(L.answered){ L.i++; drawQ(); return; }
+    const empty = L.sel===null||L.sel===undefined
+      ||(Array.isArray(L.sel)&&!L.sel.length)
+      ||(q.type==='input'&&!String(L.sel).trim());
+    if(q.type!=='pairs'&&empty) return;   // защита от проверки пустого ответа
+    check(q);
+  };
+}
+function check(q){
+  let ok=false;
+  if(q.type==='choice') ok=L.sel===q.a;
+  else if(q.type==='multi') ok=JSON.stringify(L.sel.slice().sort((a,b)=>a-b))===JSON.stringify(q.a);
+  else if(q.type==='input'){
+    const v=norm(L.sel||'');
+    ok=q.accept.some(a=>norm(a)===v||numEq(a,(L.sel||'').replace(',','.')));
+  }
+  judge(ok,q);
+}
+function rightAnswerText(q){
+  if(q.type==='choice')return q.options[q.a];
+  if(q.type==='multi')return q.a.map(i=>q.options[i]).join(' · ');
+  if(q.type==='input')return q.accept[0];
+  return q.pairs.map(p=>p[0]+' → '+p[1]).join('; ');
+}
+function judge(ok,qq){
+  const q=qq||L.queue[L.i];
+  L.answered=true; L.seen.add(q.id);
+  beep(ok);
+  if(ok){
+    L.correct++;
+    if(!L.wrong.has(q.id))L.firstTry++;
+    S.mastery[q.id]=(S.mastery[q.id]||0)+1;
+    if(S.wrong[q.id]&&S.mastery[q.id]>=2) delete S.wrong[q.id];
+  }else{
+    L.wrong.add(q.id);
+    S.mastery[q.id]=0; S.wrong[q.id]=(S.wrong[q.id]||0)+1;
+    if(!L.opt.drill){ S.hearts=Math.max(0,S.hearts-1); if(S.hearts===4)S.heartAt=Date.now(); }
+    const cp=Object.assign({},q,{rep:true});
+    L.queue.push(cp);
+  }
+  // подсветка
+  if(q.type==='choice'||q.type==='multi'){
+    app.querySelectorAll('.opt').forEach(b=>{
+      const i=+b.dataset.i;
+      const isA=q.type==='choice'?i===q.a:q.a.includes(i);
+      const isS=q.type==='choice'?i===L.sel:L.sel.includes(i);
+      b.classList.remove('sel');
+      if(isA)b.classList.add('ok'); else if(isS)b.classList.add('bad');
+    });
+  }
+  if(q.type==='input'){const inp=$('#inp');if(inp){inp.disabled=true;inp.style.borderColor=ok?'var(--green)':'var(--red)';}}
+  const c=$('#check'); c.classList.add(ok?'ok':'bad');
+  const noHearts=!L.opt.drill&&S.hearts===0;
+  c.innerHTML=`<div class="verdict"><span class="vi">${ok?'✅':'❌'}</span><div>
+      <b>${ok?'Верно!':'Правильный ответ: '+rightAnswerText(q)}</b>
+      <small>${q.why||''}</small></div></div>
+    <button class="btn primary" id="act">${noHearts?'Сердца закончились':'Продолжить'}</button>`;
+  $('#act').onclick=()=>{ if(noHearts){return outOfHearts();} L.answered=false;L.sel=null;L.i++;drawQ(); };
+  save();
+}
+function outOfHearts(){
+  app.innerHTML=`<div class="screen on"><div class="finish">
+    <div class="big">💔</div><h2>Сердца закончились</h2>
+    <p>Разберите ошибки — за полную тренировку сердца восстановятся. Одно сердце также возвращается каждые 10 минут.</p>
+    <div style="width:100%;display:flex;flex-direction:column;gap:10px">
+      <button class="btn violet" id="d">Работа над ошибками</button>
+      <button class="btn ghost" id="x">Выйти на путь</button></div></div></div>`;
+  $('#d').onclick=()=>startDrill(wrongList());
+  $('#x').onclick=()=>render();
+}
+function finish(){
+  const acc=L.total?Math.round(100*L.firstTry/L.total):0;
+  const gained=L.correct*10+(acc===100?20:0)+(L.opt.drill?10:0);
+  S.xp+=gained; S.dayXp=(S.dayXp||0)+gained; S.lessons=(S.lessons||0)+1;
+  markDay();
+  if(L.opt.drill){ S.hearts=5; S.heartAt=Date.now(); }
+  if(L.opt.topic){
+    const d=S.done[L.opt.topic.id]||{lessons:0,best:0};
+    d.lessons++; d.best=Math.max(d.best,acc); S.done[L.opt.topic.id]=d;
+  }
+  save();
+  const errs=[...L.wrong];
+  const errQs=errs.map(id=>{
+    for(const t of TOPICS){const arr=topicQs(t);const f=arr.find(x=>x.id===id);if(f)return f;}
+  }).filter(Boolean);
+  app.innerHTML=`<div class="screen on"><div class="finish">
+    <div class="big">${acc===100?'🏆':acc>=60?'🎉':'🛠️'}</div>
+    <h2>${acc===100?'Идеально!':acc>=60?'Урок пройден':'Есть над чем поработать'}</h2>
+    <p>${L.opt.title}</p>
+    <div class="tiles">
+      <div class="tile t-xp"><b>+${gained}</b><span>XP</span></div>
+      <div class="tile t-acc"><b>${acc}%</b><span>Точность</span></div>
+      <div class="tile t-err"><b>${errQs.length}</b><span>Ошибок</span></div>
+    </div>
+    <div style="width:100%;display:flex;flex-direction:column;gap:10px">
+      ${errQs.length?`<button class="btn violet" id="d">Работа над ошибками · ${errQs.length}</button>`:''}
+      <button class="btn ${errQs.length?'ghost':'primary'}" id="x">Вернуться на путь</button>
+    </div>
+    ${errQs.length?`<p class="mini" style="margin-top:14px">Эти задания сохранены во вкладке «Ошибки» и вернутся, пока вы не ответите на них верно дважды.</p>`:''}
+  </div></div>`;
+  if(errQs.length)$('#d').onclick=()=>startDrill(errQs);
+  $('#x').onclick=()=>{tab='path';render();};
+}
+
+
+/* ============ ЧЕРТЕЖИ ============ */
+const SVG={
+connections:`<svg viewBox="0 0 320 130"><g class="d">
+<path d="M10 100 h80" class="s"/><path d="M12 100 l-4 8 M24 100 l-4 8 M36 100 l-4 8 M48 100 l-4 8 M60 100 l-4 8 M72 100 l-4 8 M84 100 l-4 8" class="h"/>
+<rect x="35" y="76" width="32" height="24" rx="4" class="b"/><path d="M51 76 V40" class="ar"/><text x="56" y="36" class="t">N</text>
+<text x="50" y="122" class="c" text-anchor="middle">гладкая опора</text>
+<path d="M110 30 h60" class="s"/><path d="M140 30 V70" class="s" stroke-dasharray="0"/><rect x="126" y="70" width="28" height="22" rx="4" class="b"/>
+<path d="M140 66 V36" class="ar"/><text x="146" y="56" class="t">T</text>
+<text x="140" y="122" class="c" text-anchor="middle">гибкая нить</text>
+<path d="M210 96 L280 56" class="s"/><circle cx="210" cy="96" r="4" class="p"/><circle cx="280" cy="56" r="4" class="p"/>
+<path d="M280 56 L306 41" class="ar"/><text x="292" y="34" class="t">S</text>
+<text x="258" y="122" class="c" text-anchor="middle">невесомый стержень</text>
+</g></svg>`,
+moment:`<svg viewBox="0 0 320 150"><g class="d">
+<path d="M40 120 L300 40" class="dash"/>
+<circle cx="60" cy="60" r="5" class="p"/><text x="46" y="54" class="t">O</text>
+<path d="M150 92 L250 61" class="ar r"/><text x="252" y="52" class="t r">F</text>
+<path d="M60 60 L150 92" class="s g"/><text x="96" y="70" class="t g">h</text>
+<path d="M150 92 l7 -22 l-7 -3" class="h"/>
+<path d="M34 76 a26 26 0 0 0 22 20" class="ar b" fill="none"/><text x="18" y="98" class="t b">M</text>
+<text x="160" y="140" class="c" text-anchor="middle">M = F · h,  h — плечо (перпендикуляр из O)</text>
+</g></svg>`,
+couple:`<svg viewBox="0 0 320 130"><g class="d">
+<rect x="70" y="35" width="180" height="55" rx="8" class="b"/>
+<path d="M70 45 L200 45" class="ar r"/><path d="M250 80 L120 80" class="ar r"/>
+<text x="206" y="40" class="t r">F</text><text x="106" y="94" class="t r">F</text>
+<path d="M70 45 V80" class="s g" stroke-dasharray="4 3"/><text x="52" y="66" class="t g">d</text>
+<text x="160" y="118" class="c" text-anchor="middle">пара сил: R = 0, M = F · d</text>
+</g></svg>`,
+supports:`<svg viewBox="0 0 320 130"><g class="d">
+<path d="M20 80 L52 80 L36 54 Z" class="b"/><circle cx="26" cy="88" r="7" class="b"/><circle cx="46" cy="88" r="7" class="b"/>
+<path d="M12 98 h50" class="s"/><path d="M36 54 V22" class="ar"/>
+<text x="40" y="120" class="c" text-anchor="middle">подвижная</text>
+<path d="M130 80 L162 80 L146 54 Z" class="b"/><path d="M122 82 h48" class="s"/><path d="M126 82 l-5 8 M138 82 l-5 8 M150 82 l-5 8 M162 82 l-5 8" class="h"/>
+<path d="M146 54 V22" class="ar"/><path d="M146 54 H112" class="ar"/>
+<text x="146" y="120" class="c" text-anchor="middle">неподвижная</text>
+<path d="M250 20 V90" class="s"/><path d="M250 24 l-8 6 M250 36 l-8 6 M250 48 l-8 6 M250 60 l-8 6 M250 72 l-8 6 M250 84 l-8 6" class="h"/>
+<path d="M250 55 h50" class="b" stroke-width="9"/>
+<path d="M262 55 V25" class="ar"/><path d="M262 55 H300" class="ar"/>
+<path d="M272 78 a18 18 0 0 0 16 -12" class="ar b"/>
+<text x="266" y="120" class="c" text-anchor="middle">заделка</text>
+</g></svg>`,
+incline:`<svg viewBox="0 0 320 160"><g class="d">
+<path d="M30 130 L290 130 L290 40 Z" class="b"/>
+<path d="M30 130 h260" class="s"/><path d="M40 130 l-6 8 M60 130 l-6 8 M80 130 l-6 8 M100 130 l-6 8 M120 130 l-6 8" class="h"/>
+<g transform="rotate(-19 190 96)"><rect x="168" y="72" width="46" height="28" rx="4" class="bl"/></g>
+<path d="M191 92 V138" class="ar r"/><text x="197" y="132" class="t r">mg</text>
+<path d="M191 92 L235 30" class="ar"/><text x="238" y="26" class="t">N</text>
+<path d="M191 92 L138 110" class="ar g"/><text x="118" y="118" class="t g">F<tspan dy="3" font-size="9">тр</tspan></text>
+<path d="M75 130 a45 45 0 0 0 42 -14" class="s" fill="none"/><text x="86" y="122" class="t">α</text>
+<text x="160" y="156" class="c" text-anchor="middle">скольжения нет, пока tg α ≤ f</text>
+</g></svg>`,
+centroid:`<svg viewBox="0 0 320 140"><g class="d">
+<path d="M40 115 L160 25 L280 115 Z" class="b"/>
+<path d="M40 115 L220 70 M160 25 L160 115 M280 115 L100 70" class="dash"/>
+<circle cx="160" cy="85" r="6" class="pf"/><text x="170" y="82" class="t">C</text>
+<path d="M295 115 V85" class="ar g"/><text x="300" y="104" class="t g">h/3</text>
+<text x="160" y="134" class="c" text-anchor="middle">центр тяжести — точка пересечения медиан</text>
+</g></svg>`,
+accel:`<svg viewBox="0 0 320 150"><g class="d">
+<path d="M20 120 Q120 10 300 70" class="s" fill="none"/>
+<circle cx="150" cy="49" r="5" class="pf"/>
+<path d="M150 49 L245 45" class="ar b"/><text x="248" y="40" class="t b">v</text>
+<path d="M150 49 L215 46" class="ar g"/><text x="196" y="70" class="t g">a<tspan dy="3" font-size="9">τ</tspan></text>
+<path d="M150 49 L158 118" class="ar r"/><text x="162" y="112" class="t r">a<tspan dy="3" font-size="9">n</tspan></text>
+<path d="M150 49 L224 115" class="ar"/><text x="228" y="124" class="t">a</text>
+<path d="M215 46 L224 115" class="dash"/><path d="M158 118 L224 115" class="dash"/>
+<text x="160" y="142" class="c" text-anchor="middle">aτ меняет модуль скорости, aₙ — её направление</text>
+</g></svg>`,
+rotation:`<svg viewBox="0 0 320 150"><g class="d">
+<circle cx="120" cy="75" r="60" class="dash" fill="none"/>
+<circle cx="120" cy="75" r="5" class="p"/><text x="104" y="70" class="t">O</text>
+<path d="M120 75 L177 57" class="s g"/><text x="140" y="50" class="t g">R</text>
+<circle cx="177" cy="57" r="5" class="pf"/><text x="182" y="48" class="t">M</text>
+<path d="M177 57 L212 122" class="ar b"/><text x="214" y="122" class="t b">v = ωR</text>
+<path d="M177 57 L128 73" class="ar r"/><text x="92" y="104" class="t r">aₙ = ω²R</text>
+<path d="M177 57 L198 96" class="ar"/><text x="204" y="100" class="t">aτ = εR</text>
+<path d="M120 15 a60 60 0 0 1 46 22" class="ar b"/><text x="132" y="12" class="t b">ω</text>
+</g></svg>`,
+wheel:`<svg viewBox="0 0 320 160"><g class="d">
+<path d="M20 130 h280" class="s"/><path d="M26 130 l-6 8 M46 130 l-6 8 M66 130 l-6 8 M86 130 l-6 8 M106 130 l-6 8 M126 130 l-6 8 M146 130 l-6 8 M166 130 l-6 8 M186 130 l-6 8 M206 130 l-6 8 M226 130 l-6 8 M246 130 l-6 8 M266 130 l-6 8 M286 130 l-6 8" class="h"/>
+<circle cx="140" cy="75" r="55" class="b" fill="none"/>
+<circle cx="140" cy="75" r="5" class="p"/><circle cx="140" cy="130" r="6" class="pf r"/>
+<text x="150" y="148" class="t r">P — МЦС</text>
+<path d="M140 75 L200 75" class="ar b"/><text x="176" y="68" class="t b">v<tspan dy="3" font-size="9">C</tspan></text>
+<path d="M140 20 L258 20" class="ar b"/><text x="212" y="14" class="t b">2v<tspan dy="3" font-size="9">C</tspan></text>
+<path d="M140 130 L140 20" class="dash g"/>
+<text x="88" y="102" class="t g">ω = v<tspan dy="3" font-size="9">C</tspan><tspan dy="-3">/R</tspan></text>
+</g></svg>`,
+mcs:`<svg viewBox="0 0 320 150"><g class="d">
+<path d="M60 110 L230 45" class="b" stroke-width="6"/>
+<circle cx="60" cy="110" r="5" class="pf"/><text x="46" y="126" class="t">A</text>
+<circle cx="230" cy="45" r="5" class="pf"/><text x="234" y="38" class="t">B</text>
+<path d="M60 110 L60 60" class="ar b"/><text x="34" y="76" class="t b">v<tspan dy="3" font-size="9">A</tspan></text>
+<path d="M230 45 L275 75" class="ar b"/><text x="268" y="94" class="t b">v<tspan dy="3" font-size="9">B</tspan></text>
+<path d="M60 110 L180 110" class="dash"/><path d="M230 45 L177 114" class="dash"/>
+<circle cx="178" cy="112" r="6" class="pf r"/><text x="186" y="128" class="t r">P — МЦС</text>
+<text x="160" y="18" class="c" text-anchor="middle">перпендикуляры к скоростям пересекаются в МЦС</text>
+</g></svg>`,
+coriolis:`<svg viewBox="0 0 320 160"><g class="d">
+<circle cx="150" cy="80" r="62" class="b" fill="none"/>
+<circle cx="150" cy="80" r="5" class="p"/><text x="132" y="76" class="t">O</text>
+<path d="M150 80 L212 80" class="s g"/><rect x="184" y="70" width="22" height="20" rx="3" class="bl"/>
+<path d="M206 80 L262 80" class="ar b"/><text x="230" y="72" class="t b">v<tspan dy="3" font-size="9">r</tspan></text>
+<path d="M150 18 a62 62 0 0 1 48 24" class="ar r"/><text x="162" y="14" class="t r">ω<tspan dy="3" font-size="9">e</tspan></text>
+<path d="M195 92 L195 142" class="ar"/><text x="200" y="136" class="t">a<tspan dy="3" font-size="9">c</tspan></text>
+<text x="158" y="154" class="c" text-anchor="middle">поворот vᵣ на 90° по вращению даёт aс</text>
+</g></svg>`,
+spring:`<svg viewBox="0 0 320 150"><g class="d">
+<path d="M20 20 h70" class="s"/><path d="M24 20 l-6 8 M38 20 l-6 8 M52 20 l-6 8 M66 20 l-6 8 M80 20 l-6 8" class="h"/>
+<path d="M55 20 v14 l-14 7 l28 10 l-28 10 l28 10 l-28 10 l14 7 v10" class="s" fill="none"/>
+<rect x="33" y="98" width="44" height="30" rx="5" class="bl"/><text x="55" y="144" class="c" text-anchor="middle">m, c</text>
+<path d="M110 75 h190" class="dash"/>
+<path d="M110 75 q22 -45 45 0 q22 45 45 0 q22 -45 45 0 q22 45 45 0" class="s b" fill="none"/>
+<text x="205" y="30" class="t b">x = A·sin(kt + β)</text>
+<text x="205" y="128" class="c" text-anchor="middle">k = √(c/m),  T = 2π/k</text>
+</g></svg>`,
+work:`<svg viewBox="0 0 320 140"><g class="d">
+<path d="M30 110 Q110 20 200 60 T290 30" class="s" fill="none"/>
+<circle cx="30" cy="110" r="5" class="pf"/><text x="18" y="126" class="t">1</text>
+<circle cx="290" cy="30" r="5" class="pf"/><text x="292" y="24" class="t">2</text>
+<path d="M30 110 h250" class="dash g"/><path d="M290 110 V34" class="ar g"/><text x="296" y="76" class="t g">h</text>
+<path d="M160 55 L160 100" class="ar r"/><text x="164" y="96" class="t r">mg</text>
+<text x="160" y="132" class="c" text-anchor="middle">A = ± mgh — от формы пути не зависит</text>
+</g></svg>`,
+inertia:`<svg viewBox="0 0 320 130"><g class="d">
+<path d="M20 60 h80" class="b" stroke-width="8"/><path d="M60 30 V90" class="dash r"/>
+<text x="60" y="110" class="c" text-anchor="middle">стержень</text><text x="60" y="124" class="c" text-anchor="middle">ml²/12</text>
+<circle cx="160" cy="60" r="30" class="b" fill="#DCE7F7"/><path d="M160 22 V98" class="dash r"/>
+<text x="160" y="110" class="c" text-anchor="middle">диск</text><text x="160" y="124" class="c" text-anchor="middle">mR²/2</text>
+<circle cx="262" cy="60" r="30" class="b" fill="none" stroke-width="5"/><path d="M262 22 V98" class="dash r"/>
+<text x="262" y="110" class="c" text-anchor="middle">кольцо</text><text x="262" y="124" class="c" text-anchor="middle">mR²</text>
+</g></svg>`,
+steiner:`<svg viewBox="0 0 320 140"><g class="d">
+<ellipse cx="150" cy="70" rx="80" ry="42" class="b" fill="#EDF2FA"/>
+<path d="M150 10 V130" class="dash"/><circle cx="150" cy="70" r="5" class="pf"/><text x="156" y="66" class="t">C</text>
+<path d="M250 10 V130" class="dash r"/><circle cx="250" cy="70" r="5" class="pf r"/><text x="256" y="66" class="t r">O</text>
+<path d="M150 108 H250" class="ar g"/><text x="196" y="124" class="t g">d</text>
+<text x="80" y="24" class="t">J<tspan dy="3" font-size="9">O</tspan><tspan dy="-3"> = J</tspan><tspan dy="3" font-size="9">C</tspan><tspan dy="-3"> + m d²</tspan></text>
+</g></svg>`,
+dalembert:`<svg viewBox="0 0 320 130"><g class="d">
+<path d="M20 100 h280" class="s"/>
+<rect x="90" y="52" width="80" height="42" rx="6" class="bl"/>
+<path d="M170 73 L260 73" class="ar b"/><text x="212" y="64" class="t b">a</text>
+<path d="M90 73 L20 73" class="ar r" stroke-dasharray="6 4"/><text x="26" y="64" class="t r">Ф = ma</text>
+<path d="M130 52 L130 20" class="ar"/><text x="136" y="30" class="t">N</text>
+<path d="M130 94 L130 122" class="ar"/><text x="136" y="120" class="t">mg</text>
+<text x="160" y="18" class="c" text-anchor="middle">добавили Ф — и записываем уравнения равновесия</text>
+</g></svg>`,
+mechanism:`<svg viewBox="0 0 320 140"><g class="d">
+<circle cx="60" cy="80" r="6" class="p"/><path d="M40 92 h40" class="s"/><path d="M44 92 l-5 8 M56 92 l-5 8 M68 92 l-5 8 M80 92 l-5 8" class="h"/>
+<path d="M60 80 L120 34" class="b" stroke-width="6"/><circle cx="120" cy="34" r="5" class="pf"/>
+<path d="M120 34 L240 86" class="b" stroke-width="6"/>
+<rect x="238" y="70" width="44" height="30" rx="4" class="bl"/><path d="M220 100 h90" class="s"/>
+<path d="M92 44 a40 40 0 0 0 -20 -20" class="ar r"/><text x="86" y="30" class="t r">δφ</text>
+<path d="M282 85 L312 85" class="ar b"/><text x="286" y="122" class="c">δs</text>
+<text x="160" y="132" class="c" text-anchor="middle">одна степень свободы: задали δφ — найдены все δs</text>
+</g></svg>`
+};
+
+/* ============ ТЕОРИЯ ============ */
+const THEORY={
+st1:[
+ {p:'Статика отвечает на один вопрос: <b>при каких условиях тело не движется</b>. Всё остальное — техника, которая помогает свести задачу к нескольким уравнениям.'},
+ {h:'Сила и что с ней можно делать'},
+ {p:'Сила — вектор: у неё есть модуль, направление и точка приложения. Для абсолютно твёрдого тела силу можно <b>двигать вдоль её линии действия</b> — действие на тело не изменится. Именно поэтому в статике силу называют скользящим вектором.'},
+ {tip:'Две силы уравновешивают тело только если они равны по модулю, противоположны и лежат на одной прямой. Отсюда следует почти вся логика реакций связей.'},
+ {h:'Связи и их реакции'},
+ {p:'Связь — то, что мешает телу двигаться. Реакция связи направлена <b>против того движения, которое связь запрещает</b>. Это главное правило: не нужно запоминать таблицы, достаточно спросить себя «куда эта опора не пускает тело?».'},
+ {fig:'connections', cap:'Три связи, у которых направление реакции известно заранее'},
+ {p:'Гладкая опора не пускает <i>внутрь</i> поверхности — реакция по нормали. Нить не пускает <i>от точки подвеса</i> — реакция вдоль нити. Невесомый стержень с шарнирами по концам нагружен только двумя силами, значит реакция идёт вдоль его оси.'},
+ {warn:'Шарнир — исключение. Он не пускает тело ни в одну сторону в плоскости, поэтому его реакцию заранее не знают и раскладывают на две составляющие X и Y. Направление получится из уравнений: минус в ответе означает, что реакция направлена в другую сторону.'},
+ {h:'Сходящиеся силы'},
+ {p:'Если линии действия всех сил пересекаются в одной точке, систему можно заменить одной равнодействующей — замыкающей стороной силового многоугольника. Тело в равновесии, когда многоугольник <b>замкнулся</b>.'},
+ {f:'ΣF<sub>x</sub> = 0,  ΣF<sub>y</sub> = 0', c:'два уравнения для плоской системы сходящихся сил'},
+ {ex:{q:'К точке приложены взаимно перпендикулярные силы 3 Н и 4 Н. Найти равнодействующую.',
+   s:['Силы перпендикулярны, значит многоугольник — прямоугольный треугольник','R = √(F₁² + F₂²) = √(9 + 16)'],a:'R = 5 Н'}}
+],
+st2:[
+ {p:'Одна и та же сила по-разному «крутит» тело в зависимости от того, где она приложена. Меру этого вращательного действия и называют моментом.'},
+ {h:'Момент относительно точки'},
+ {f:'M<sub>O</sub> = ± F · h', c:'h — плечо: перпендикуляр из центра O на линию действия силы'},
+ {fig:'moment', cap:'Плечо измеряется по перпендикуляру, а не до точки приложения силы'},
+ {warn:'Самая частая ошибка — взять вместо плеча расстояние от O до точки приложения силы. Плечо всегда перпендикулярно линии действия, поэтому иногда линию приходится продлевать.'},
+ {p:'Знак выбирают заранее: например, против часовой стрелки — плюс. Если сила проходит через центр, её момент равен нулю — плечо нулевое.'},
+ {h:'Момент относительно оси'},
+ {p:'Силу проецируют на плоскость, перпендикулярную оси, и берут момент проекции относительно точки пересечения оси с этой плоскостью. Момент равен нулю в двух случаях: сила <b>параллельна оси</b> или <b>пересекает ось</b> — то есть когда сила и ось лежат в одной плоскости.'},
+ {h:'Пара сил'},
+ {fig:'couple', cap:'Пара не имеет равнодействующей: она только вращает'},
+ {p:'Пара — две равные противоположные параллельные силы. Их сумма равна нулю, а момент M = F·d одинаков относительно любой точки. Поэтому пару можно свободно переносить в плоскости её действия.'},
+ {h:'Приведение системы сил к центру'},
+ {p:'Любую систему сил можно заменить одной силой в выбранном центре (<b>главный вектор</b> R = ΣF) и одной парой (<b>главный момент</b> M<sub>O</sub> = ΣM<sub>O</sub>). Главный вектор от выбора центра не зависит, главный момент — зависит.'},
+ {tip:'Четыре частных случая: R = 0 и M = 0 — равновесие; R = 0, M ≠ 0 — пара; R ≠ 0, M = 0 — равнодействующая; R и M параллельны — динамический винт.'},
+ {ex:{q:'К концу рычага длиной 0,5 м приложена перпендикулярная ему сила 20 Н. Найти момент относительно оси.',
+   s:['Сила перпендикулярна рычагу, значит плечо равно длине рычага: h = 0,5 м','M = F · h = 20 · 0,5'],a:'M = 10 Н·м'}}
+],
+st3:[
+ {h:'Уравнения равновесия'},
+ {p:'Число уравнений равно числу способов, которыми тело могло бы сдвинуться или повернуться. На плоскости их три, в пространстве — шесть.'},
+ {f:'ΣF<sub>x</sub> = 0,  ΣF<sub>y</sub> = 0,  ΣM<sub>O</sub> = 0', c:'произвольная плоская система сил'},
+ {fig:'supports', cap:'Опоры и число неизвестных реакций: 1 · 2 · 3'},
+ {tip:'Хитрость решения: берите центр моментов в точке, где сходятся сразу две неизвестные реакции — они выпадут из уравнения, и одна неизвестная найдётся сразу.'},
+ {p:'Если неизвестных реакций больше, чем уравнений, задача <b>статически неопределима</b> — в рамках теормеха она не решается.'},
+ {h:'Трение скольжения'},
+ {f:'F<sub>тр</sub> ≤ f · N,  tg φ = f', c:'закон Амонтона–Кулона; φ — угол трения'},
+ {p:'Пока тело не поехало, сила трения равна той силе, которая его сдвигает, и растёт вместе с ней — но только до предела f·N. В задачах на «предельное равновесие» берут именно максимум.'},
+ {fig:'incline', cap:'Тело на наклонной плоскости: скатывающая сила против трения'},
+ {p:'Разложив вес по осям вдоль и поперёк плоскости, получаем mg·sin α ≤ f·mg·cos α, то есть <b>tg α ≤ f</b>. Масса сократилась — угол самоторможения от веса не зависит.'},
+ {p:'При качении вводят момент трения качения M = δ·N, где δ измеряется в метрах.'},
+ {h:'Центр тяжести'},
+ {f:'x<sub>C</sub> = Σ(x<sub>i</sub> A<sub>i</sub>) / ΣA<sub>i</sub>', c:'метод разбиения на простые фигуры'},
+ {fig:'centroid', cap:'У треугольника центр тяжести — пересечение медиан, на 1/3 высоты от основания'},
+ {tip:'Отверстие в фигуре учитывают как площадь со знаком минус — это метод отрицательных площадей.'},
+ {ex:{q:'Тело весом 50 Н лежит на горизонтальной плоскости, f = 0,2. Какая сила сдвинет тело?',
+   s:['По вертикали: N = G = 50 Н','F = f · N = 0,2 · 50'],a:'F = 10 Н'}}
+],
+kin1:[
+ {p:'Кинематика описывает движение, не спрашивая о причинах. Главное здесь — правильно выбрать способ описания.'},
+ {h:'Три способа задания движения'},
+ {p:'<b>Векторный</b>: r = r(t). <b>Координатный</b>: x(t), y(t), z(t) — удобно, когда движение задано уравнениями. <b>Естественный</b>: известна траектория и закон движения по ней s = s(t) — удобно, когда траектория видна из условия (окружность, направляющая).'},
+ {h:'Скорость и ускорение'},
+ {f:'v = ds/dt,  a<sub>τ</sub> = dv/dt,  a<sub>n</sub> = v²/ρ', c:'ρ — радиус кривизны траектории'},
+ {fig:'accel', cap:'Ускорение всегда раскладывается на две перпендикулярные части'},
+ {p:'Скорость направлена по касательной — всегда. Ускорение — нет: оно отклонено внутрь кривой. Касательная составляющая меняет <b>модуль</b> скорости, нормальная — <b>направление</b>.'},
+ {f:'a = √(a<sub>τ</sub>² + a<sub>n</sub>²)', c:'модуль полного ускорения'},
+ {tip:'Проверка на понимание: при равномерном движении по окружности a<sub>τ</sub> = 0, но ускорение не ноль — оно направлено к центру. А при прямолинейном движении ρ → ∞, поэтому a<sub>n</sub> = 0.'},
+ {warn:'Знак a<sub>τ</sub> сам по себе ничего не говорит. Движение ускоренное, когда знаки v и a<sub>τ</sub> совпадают, и замедленное, когда они разные.'},
+ {ex:{q:'Точка движется по закону s = 5t² + 2t. Найти касательное ускорение.',
+   s:['v = ds/dt = 10t + 2','a<sub>τ</sub> = dv/dt = 10'],a:'a<sub>τ</sub> = 10 м/с² (постоянно)'}}
+],
+kin2:[
+ {h:'Поступательное движение'},
+ {p:'Любая прямая, проведённая в теле, остаётся параллельной самой себе. Все точки описывают одинаковые траектории, а их скорости и ускорения в каждый момент равны. Поэтому тело можно считать точкой — достаточно изучить движение одной из них.'},
+ {warn:'Поступательное — не значит прямолинейное. Кабинка колеса обозрения движется поступательно по окружности.'},
+ {h:'Вращение вокруг неподвижной оси'},
+ {f:'ω = dφ/dt,  ε = dω/dt,  ω = πn/30', c:'n — частота вращения в об/мин'},
+ {fig:'rotation', cap:'Чем дальше точка от оси, тем больше её скорость'},
+ {f:'v = ωR,  a<sub>τ</sub> = εR,  a<sub>n</sub> = ω²R', c:'R — расстояние от точки до оси'},
+ {p:'Угловые величины <b>общие для всего тела</b>, линейные — свои у каждой точки. Скорость направлена перпендикулярно радиусу, нормальное ускорение — к оси.'},
+ {tip:'Передачи: в ремённой и фрикционной передаче равны скорости точек ободов, поэтому ω₁R₁ = ω₂R₂. Угловые скорости обратно пропорциональны радиусам.'},
+ {ex:{q:'Вал вращается с частотой 300 об/мин. Найти угловую скорость.',
+   s:['ω = πn/30','ω = π · 300 / 30 = 10π'],a:'ω ≈ 31,4 рад/с'}}
+]
+};
+Object.assign(THEORY,{
+kin3:[
+ {p:'Плоское движение — самый частый случай в задачах на механизмы: шатун, катящееся колесо, лестница у стены. Все точки тела движутся в параллельных плоскостях.'},
+ {h:'Разложение движения'},
+ {p:'Движение раскладывают на <b>поступательное вместе с полюсом</b> (любой выбранной точкой) и <b>вращение вокруг полюса</b>. Скорость и ускорение полюса зависят от его выбора, а угловая скорость ω — нет: она одна для всего тела.'},
+ {f:'v<sub>B</sub> = v<sub>A</sub> + v<sub>BA</sub>,  |v<sub>BA</sub>| = ω · AB', c:'v<sub>BA</sub> всегда перпендикулярна отрезку AB'},
+ {h:'Мгновенный центр скоростей'},
+ {p:'В каждый момент есть точка P, скорость которой равна нулю. Если взять её за полюс, картина упрощается: тело как будто просто вращается вокруг P.'},
+ {f:'v<sub>A</sub> = ω · AP,  v<sub>B</sub> = ω · BP', c:'скорости пропорциональны расстояниям до МЦС'},
+ {fig:'mcs', cap:'МЦС лежит на пересечении перпендикуляров к скоростям двух точек'},
+ {fig:'wheel', cap:'При качении без скольжения МЦС — точка контакта с опорой'},
+ {p:'Отсюда полезные следствия для колеса: ω = v<sub>C</sub>/R, скорость верхней точки вдвое больше скорости центра, а точка касания в этот момент неподвижна.'},
+ {tip:'Если скорости двух точек параллельны и равны по модулю, МЦС уходит в бесконечность: ω = 0, движение мгновенно поступательное.'},
+ {p:'Быстрая проверка ответа — теорема о проекциях: проекции скоростей двух точек на прямую, их соединяющую, всегда равны.'},
+ {ex:{q:'Колесо радиуса 0,4 м катится без скольжения, скорость центра 2 м/с. Найти ω.',
+   s:['МЦС в точке контакта, расстояние от центра до МЦС равно R','ω = v<sub>C</sub>/R = 2 / 0,4'],a:'ω = 5 рад/с'}}
+],
+kin4:[
+ {p:'Сложное движение возникает, когда точка движется по телу, а само тело тоже движется: ползун в кулисе, человек на палубе, шарик в трубке вращающегося диска.'},
+ {h:'Три движения'},
+ {p:'<b>Относительное</b> — движение точки по отношению к подвижной системе (мысленно садимся на диск). <b>Переносное</b> — движение той точки подвижной системы, с которой точка сейчас совпадает (мысленно приклеиваем точку к диску). <b>Абсолютное</b> — то, что видит неподвижный наблюдатель.'},
+ {f:'v<sub>a</sub> = v<sub>e</sub> + v<sub>r</sub>', c:'сложение векторное, а не арифметическое'},
+ {h:'Теорема Кориолиса'},
+ {f:'a<sub>a</sub> = a<sub>e</sub> + a<sub>r</sub> + a<sub>c</sub>,  a<sub>c</sub> = 2ω<sub>e</sub>v<sub>r</sub> sin α', c:'α — угол между ω<sub>e</sub> и v<sub>r</sub>'},
+ {fig:'coriolis', cap:'Правило Жуковского: поворачиваем v<sub>r</sub> на 90° в сторону переносного вращения'},
+ {p:'Кориолисово ускорение появляется из-за того, что переносное вращение всё время разворачивает вектор относительной скорости, а относительное движение меняет переносную скорость.'},
+ {tip:'a<sub>c</sub> = 0 в трёх случаях: переносное движение поступательное (ω<sub>e</sub> = 0), точка в этот момент покоится относительно тела (v<sub>r</sub> = 0), либо v<sub>r</sub> параллельна оси вращения.'},
+ {warn:'Складывать нужно векторы, а не модули. Числа складываются напрямую только если направления совпадают.'},
+ {ex:{q:'ω<sub>e</sub> = 2 рад/с, относительная скорость 3 м/с перпендикулярна оси. Найти a<sub>c</sub>.',
+   s:['sin 90° = 1','a<sub>c</sub> = 2 · 2 · 3'],a:'a<sub>c</sub> = 12 м/с²'}}
+],
+din1:[
+ {h:'Основной закон'},
+ {f:'m · a = ΣF', c:'ускорение направлено туда же, куда равнодействующая'},
+ {p:'В проекциях это дифференциальные уравнения движения: m·x″ = ΣF<sub>x</sub>, m·y″ = ΣF<sub>y</sub>. Дальше всё зависит от того, что дано, а что нужно найти.'},
+ {h:'Две задачи динамики'},
+ {p:'<b>Прямая</b>: движение известно — найти силы. Решается дифференцированием, всегда однозначно. <b>Обратная</b>: силы известны — найти движение. Решается интегрированием, и здесь обязательно нужны <b>начальные условия</b> x(0) и v(0), иначе постоянные интегрирования не определить.'},
+ {tip:'Порядок решения задач динамики точки: изобразить точку в произвольном положении → показать все силы → выбрать оси → записать m·a = ΣF в проекциях → интегрировать → подставить начальные условия.'},
+ {h:'Колебания'},
+ {f:'m·x″ + c·x = 0  ⇒  k = √(c/m),  T = 2π/k', c:'свободные колебания без сопротивления'},
+ {fig:'spring', cap:'Груз на пружине: гармонические колебания около положения равновесия'},
+ {p:'Сопротивление среды добавляет слагаемое с x′: колебания становятся затухающими, амплитуда убывает по экспоненте. Периодическая возмущающая сила даёт вынужденные колебания, а при совпадении её частоты с собственной наступает <b>резонанс</b>.'},
+ {warn:'Отсчитывайте координату от положения статического равновесия — тогда сила тяжести и статическая деформация пружины взаимно уничтожаются и уравнение остаётся простым.'},
+ {ex:{q:'Груз 2 кг на пружине c = 200 Н/м. Найти частоту и период.',
+   s:['k = √(c/m) = √(200/2) = 10 рад/с','T = 2π/k = 2π/10'],a:'k = 10 рад/с,  T ≈ 0,63 с'}}
+],
+din2:[
+ {p:'Общие теоремы — способ не интегрировать уравнения движения. Каждая связывает характеристику движения с тем, что действует на систему.'},
+ {h:'Количество движения'},
+ {f:'Q = m·v<sub>C</sub>,  dQ/dt = ΣF<sup>e</sup>', c:'внутренние силы на Q не влияют'},
+ {p:'Если сумма внешних сил равна нулю, количество движения сохраняется — на этом строятся задачи об отдаче, разрыве снаряда, лодке и человеке.'},
+ {h:'Кинетический момент'},
+ {f:'K<sub>z</sub> = J<sub>z</sub>·ω,  dK<sub>z</sub>/dt = ΣM<sub>z</sub><sup>e</sup>', c:'вращательный аналог количества движения'},
+ {h:'Кинетическая энергия и работа'},
+ {f:'T₂ − T₁ = ΣA', c:'теорема об изменении кинетической энергии'},
+ {p:'Энергия считается по типу движения: поступательное — mv²/2, вращательное — J<sub>z</sub>ω²/2, плоское — сумма обеих частей (теорема Кёнига): T = mv<sub>C</sub>²/2 + J<sub>C</sub>ω²/2.'},
+ {fig:'work', cap:'Работа силы тяжести зависит только от перепада высоты'},
+ {f:'A<sub>тяж</sub> = ± mgh,  A<sub>упр</sub> = c(λ₁² − λ₂²)/2,  N = F·v', c:'работа и мощность'},
+ {tip:'Как выбрать теорему: спрашивают о скорости после перемещения — теорема об энергии; о скорости после промежутка времени или об ударе — количество движения; о вращении и моментах — кинетический момент.'},
+ {warn:'Работа сил, перпендикулярных перемещению (нормальная реакция гладкой поверхности), равна нулю. Работа внутренних сил в твёрдом теле тоже равна нулю.'},
+ {ex:{q:'Диск J = 4 кг·м² вращается с ω = 3 рад/с. Найти кинетическую энергию.',
+   s:['T = J·ω²/2','T = 4 · 9 / 2'],a:'T = 18 Дж'}}
+],
+din3:[
+ {h:'Момент инерции'},
+ {p:'Это мера инертности при вращении: то же, чем масса является для поступательного движения. Он зависит не только от массы, но и от того, <b>насколько далеко масса распределена от оси</b>.'},
+ {f:'J<sub>z</sub> = Σ m<sub>i</sub> r<sub>i</sub>²,  i = √(J/m)', c:'кг·м²; i — радиус инерции'},
+ {fig:'inertia', cap:'Моменты инерции однородных тел относительно центральной оси'},
+ {p:'У стержня относительно оси через конец J = ml²/3 — больше, чем через центр, потому что масса удалена от оси.'},
+ {h:'Теорема Гюйгенса–Штейнера'},
+ {f:'J<sub>O</sub> = J<sub>C</sub> + m·d²', c:'переход к параллельной оси на расстоянии d'},
+ {fig:'steiner', cap:'Момент инерции минимален относительно центральной оси'},
+ {warn:'Теорема работает только между <b>параллельными</b> осями и только если одна из них проходит через центр масс. Прибавляем всегда, никогда не вычитаем от центральной.'},
+ {h:'Вращение тела'},
+ {f:'J<sub>z</sub> · ε = ΣM<sub>z</sub>', c:'полный аналог m·a = ΣF'},
+ {tip:'Если ΣM<sub>z</sub> = 0, сохраняется J<sub>z</sub>ω. Фигуристка прижимает руки — J уменьшается, ω растёт.'},
+ {ex:{q:'Стержень m = 3 кг, l = 2 м вращается вокруг оси через конец. Найти J.',
+   s:['J<sub>C</sub> = ml²/12 = 1 кг·м², d = l/2 = 1 м','J = J<sub>C</sub> + md² = 1 + 3 · 1 = 4  (или сразу ml²/3)'],a:'J = 4 кг·м²'}}
+],
+din4:[
+ {p:'Принцип Даламбера — приём, который позволяет решать задачи динамики привычными методами статики.'},
+ {h:'Сила инерции'},
+ {f:'Ф = − m·a', c:'по модулю m·a, направлена против ускорения'},
+ {fig:'dalembert', cap:'Метод кинетостатики: добавили силу инерции — и система «уравновешена»'},
+ {p:'Если к активным силам и реакциям связей условно добавить силы инерции, полученная система будет уравновешенной, и можно писать обычные уравнения равновесия: ΣF + ΣR + ΣФ = 0 и ΣM = 0.'},
+ {f:'Ф = − m·a<sub>C</sub>,  M<sub>Ф</sub> = − J<sub>C</sub>·ε', c:'главный вектор и главный момент сил инерции тела'},
+ {p:'При вращении по окружности сила инерции раскладывается на центробежную Ф<sub>n</sub> = mω²r, направленную <b>от оси</b>, и касательную Ф<sub>τ</sub> = mεr, направленную против углового ускорения.'},
+ {warn:'Силы инерции — условные: они не действуют на само тело со стороны других тел. Их вводят только как приём вычисления. Если ускорения нет, нет и силы инерции.'},
+ {tip:'Порядок решения: показать реальные силы → найти ускорение → добавить Ф против ускорения → записать уравнения равновесия. Особенно удобно для определения реакций опор движущихся тел.'},
+ {ex:{q:'Груз 2 кг вращается по окружности R = 0,5 м с ω = 4 рад/с. Найти центробежную силу инерции.',
+   s:['a<sub>n</sub> = ω²R = 16 · 0,5 = 8 м/с²','Ф = m·a<sub>n</sub> = 2 · 8'],a:'Ф = 16 Н, направлена от оси'}}
+],
+lag:[
+ {p:'Аналитическая механика описывает систему минимальным числом чисел и позволяет вообще не искать реакции связей.'},
+ {h:'Возможные перемещения'},
+ {p:'Это воображаемые бесконечно малые перемещения, которые <b>допускают связи</b> в данный момент. Время при этом считается замороженным, поэтому возможное перемещение не обязано совпадать с действительным.'},
+ {p:'Связи называют <b>идеальными</b>, если сумма работ их реакций на любом возможном перемещении равна нулю (гладкие поверхности, шарниры без трения, нерастяжимые нити).'},
+ {h:'Принцип возможных перемещений'},
+ {f:'Σ δA<sup>акт</sup> = 0', c:'условие равновесия системы с идеальными связями'},
+ {fig:'mechanism', cap:'Одна степень свободы: задали δφ — все остальные перемещения определены'},
+ {p:'Главная выгода: реакции идеальных связей в уравнение не входят, поэтому для механизма с одной степенью свободы всё решается одним уравнением вместо системы.'},
+ {h:'Обобщённые координаты'},
+ {p:'Число степеней свободы — количество независимых параметров, задающих положение системы. У кривошипно-ползунного механизма он один: угол поворота кривошипа. Сколько степеней свободы — столько обобщённых координат и столько же уравнений Лагранжа.'},
+ {f:'Q<sub>i</sub> = δA / δq<sub>i</sub>', c:'обобщённая сила: работа на единицу обобщённой координаты'},
+ {h:'Общее уравнение динамики и Лагранж'},
+ {f:'d/dt(∂T/∂q̇<sub>i</sub>) − ∂T/∂q<sub>i</sub> = Q<sub>i</sub>', c:'уравнение Лагранжа второго рода'},
+ {p:'Если к активным силам добавить даламберовы силы инерции и применить принцип возможных перемещений, получится общее уравнение динамики — из него и выводятся уравнения Лагранжа.'},
+ {tip:'Порядок применения: выбрать обобщённые координаты → выразить кинетическую энергию T через q и q̇ → найти обобщённые силы → взять производные по формуле.'},
+ {ex:{q:'Сколько уравнений Лагранжа нужно для системы с тремя степенями свободы?',
+   s:['Число уравнений равно числу обобщённых координат'],a:'Три уравнения'}}
+]
+});
+
+/* ============ ЭКРАН ТЕОРИИ ============ */
+function blockHTML(b){
+  if(b.h)   return `<h3 class="th-h">${b.h}</h3>`;
+  if(b.p)   return `<p class="th-p">${b.p}</p>`;
+  if(b.f)   return `<div class="f-card"><div class="f-main mono">${b.f}</div>${b.c?`<small>${b.c}</small>`:''}</div>`;
+  if(b.fig) return `<figure class="fig">${SVG[b.fig]||''}${b.cap?`<figcaption class="cap">${b.cap}</figcaption>`:''}</figure>`;
+  if(b.tip) return `<div class="note tip"><b>Приём</b>${b.tip}</div>`;
+  if(b.warn)return `<div class="note warn"><b>Частая ошибка</b>${b.warn}</div>`;
+  if(b.ex)  return `<div class="ex"><div class="ex-h">Разбор задачи</div><p class="th-p">${b.ex.q}</p>
+      <ol>${b.ex.s.map(x=>`<li>${x}</li>`).join('')}</ol><div class="ex-a">${b.ex.a}</div></div>`;
+  return '';
+}
+function openTheory(t){
+  S.read=S.read||{}; S.read[t.id]=true; save();
+  const body=(THEORY[t.id]||[]).map(blockHTML).join('');
+  app.innerHTML=`<div class="screen on">
+    <div class="lesson-top"><button class="x" id="back">✕</button>
+      <div style="flex:1;min-width:0"><div class="mini" style="text-transform:uppercase;letter-spacing:.1em">Тема ${t.n} · теория</div>
+      <b style="display:block;font-size:15px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.title}</b></div></div>
+    <div class="th" id="thBody">${body}
+      <div class="th-end">Прочитали? Проверьте себя — в тесте встретятся именно эти формулы.</div>
+    </div>
+    <div class="check"><div style="display:flex;gap:10px">
+      <button class="btn ghost" id="cards" style="flex:1">Карточки</button>
+      <button class="btn primary" id="go" style="flex:2">К тесту по теме</button></div></div></div>`;
+  $('#back').onclick=()=>{render();};
+  $('#cards').onclick=()=>openCards(t);
+  $('#go').onclick=()=>startLesson(t);
+  const sc=$('#thBody'); if(sc) sc.scrollTop=0;
+}
+function renderTheoryList(){
+  const items=TOPICS.map((t,i)=>{
+    const read=S.read&&S.read[t.id];
+    return `<button class="th-item" data-th="${t.id}">
+      <span class="th-num ${read?'read':''}">${read?'✓':t.n}</span>
+      <span class="th-txt"><b>${t.title}</b><span>${t.sub}</span></span>
+      <span class="th-go">›</span></button>`;
+  }).join('');
+  app.innerHTML=`<div class="screen on">${topBar()}
+    <div style="flex:1;overflow-y:auto">
+      <div class="head"><p class="eyebrow">Разбор перед тестом</p><h1 class="h1">Теория</h1>
+        <p class="sub">Коротко и со схемами — то, что нужно для решения тестов</p></div>
+      <div class="wrap" style="gap:8px">${items}
+        <p class="mini" style="padding:8px 4px 20px">Разделы идут в том же порядке, что и остановки на пути. Каждый заканчивается разбором типовой задачи.</p>
+      </div></div>${navBar()}</div>`;
+}
+
+/* ============ СОБЫТИЯ И СТАРТ ============ */
+document.addEventListener('click',e=>{
+  const nav=e.target.closest('[data-tab]');
+  if(nav){tab=nav.dataset.tab;render();return;}
+  const st=e.target.closest('[data-topic]');
+  if(st){
+    const i=TOPICS.findIndex(t=>t.id===st.dataset.topic);
+    if(!unlocked(i)){toast('Сначала пройдите предыдущую тему');return;}
+    if(S.hearts===0){outOfHearts();return;}
+    openSheet(TOPICS[i]);return;
+  }
+  const th=e.target.closest('[data-th]');
+  if(th){ const t=TOPICS.find(x=>x.id===th.dataset.th); if(t)openTheory(t); return; }
+  if(e.target.id==='drill'){startDrill(wrongList());return;}
+  if(e.target.id==='fill'){
+    if(S.hearts>=5){toast('Сердца уже полные');return;}
+    S.hearts=5;S.heartAt=Date.now();save();render();toast('Сердца пополнены');return;}
+  if(e.target.id==='snd'){S.sound=!S.sound;save();render();return;}
+  if(e.target.id==='unl'){S.unlockAll=!S.unlockAll;save();render();return;}
+  if(e.target.id==='rst'){
+    if(confirm('Сбросить весь прогресс, XP и список ошибок?')){
+      S={xp:0,day:'',streak:0,hearts:5,heartAt:Date.now(),done:{},mastery:{},wrong:{},read:{},sound:S.sound,unlockAll:false,lessons:0,dayXp:0};
+      save();render();toast('Прогресс сброшен');
+    }return;
+  }
+  if(e.target.id==='sheetBg'){closeSheet();}
+});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+(async()=>{ await load(); render(); setInterval(()=>{const h=S.hearts;regenHearts();if(h!==S.hearts&&!L)render();},30000); })();
+</script>
+</body>
+</html>
